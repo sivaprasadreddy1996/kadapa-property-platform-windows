@@ -1,0 +1,27 @@
+@echo off
+set DB_HOST=localhost
+set DB_PORT=5433
+set DB_URL=jdbc:postgresql://%DB_HOST%:%DB_PORT%/kadapa_property
+set DB_USER=postgres
+set DB_PASS=postgres
+set DB_POOL_MAX_SIZE=3
+set DB_POOL_MIN_IDLE=0
+set DB_POOL_CONNECTION_TIMEOUT_MS=10000
+set DB_POOL_IDLE_TIMEOUT_MS=60000
+set DB_POOL_MAX_LIFETIME_MS=300000
+set REDIS_HOST=localhost
+set REDIS_PORT=6379
+set KAFKA_BROKERS=localhost:9092
+set ELASTICSEARCH_URL=http://localhost:9200
+set JWT_SECRET=kadapa-property-super-secret-key-min-32-chars-long
+set MSG91_AUTH_KEY=DEMO
+set MSG91_TEMPLATE_ID=DEMO
+set MSG91_SENDER_ID=KADPRO
+set R2_ACCESS_KEY=demo
+set R2_SECRET_KEY=demo
+set R2_ENDPOINT=https://demo.r2.cloudflarestorage.com
+set R2_BUCKET=kadapa-media
+set R2_PUBLIC_URL=http://localhost:8083/media
+set RAZORPAY_KEY_ID=rzp_test_DEMO
+set RAZORPAY_SECRET=DEMO
+echo [OK] Environment variables set.

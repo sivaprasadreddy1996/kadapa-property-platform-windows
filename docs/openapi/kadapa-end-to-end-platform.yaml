@@ -1,0 +1,1344 @@
+openapi: 3.0.3
+info:
+  title: Kadapa Property Platform End-to-End API
+  version: 2026-04-04
+  description: |
+    Consolidated OpenAPI document for the main listing-to-registration journey.
+    It covers:
+    - OTP authentication
+    - agent property hosting
+    - media upload
+    - buyer enquiry and visit creation
+    - feature-flagged purchase journey management
+servers:
+  - url: http://localhost:8080
+    description: Local API Gateway
+  - url: https://kadapaproperty.in
+    description: Production API Gateway
+tags:
+  - name: Auth
+  - name: Property Hosting
+  - name: Media
+  - name: Enquiries
+  - name: Visits
+  - name: Purchase Journey
+paths:
+  /api/v1/auth/otp/send:
+    post:
+      tags: [Auth]
+      summary: Send OTP to a mobile number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+      responses:
+        '200':
+          description: OTP sent successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: OTP sent successfully
+                  devOtp:
+                    type: string
+                    description: Present in local or dev mode
+                    example: "123456"
+  /api/v1/auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Verify OTP and issue access tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the currently authenticated user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logged-in user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+  /api/v1/properties:
+    post:
+      tags: [Property Hosting]
+      summary: Create a new property listing
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePropertyRequest'
+      responses:
+        '201':
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+        '400':
+          description: Invalid property payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/properties/search:
+    get:
+      tags: [Property Hosting]
+      summary: Search public property listings
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: minPrice
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxPrice
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [PLOT, HOUSE, FLAT, COMMERCIAL, FARM, VILLA, AGRICULTURAL]
+        - in: query
+          name: mandal
+          schema:
+            type: string
+        - in: query
+          name: district
+          schema:
+            type: string
+        - in: query
+          name: verifiedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: featuredOnly
+          schema:
+            type: boolean
+        - in: query
+          name: furnishedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: minBedrooms
+          schema:
+            type: integer
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [NEWEST, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, MOST_VIEWED]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyPage'
+  /api/v1/properties/featured:
+    get:
+      tags: [Property Hosting]
+      summary: Get featured public listings
+      responses:
+        '200':
+          description: Featured properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Property'
+  /api/v1/properties/agent/my-listings:
+    get:
+      tags: [Property Hosting]
+      summary: Get listings for the logged-in agent
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      responses:
+        '200':
+          description: Agent listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Property'
+  /api/v1/properties/features:
+    get:
+      tags: [Purchase Journey]
+      summary: Get runtime feature flags used by the purchase workflow
+      responses:
+        '200':
+          description: Feature flags
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlagsResponse'
+  /api/v1/properties/{id}:
+    get:
+      tags: [Property Hosting]
+      summary: Get a property by ID
+      parameters:
+        - $ref: '#/components/parameters/PropertyId'
+      responses:
+        '200':
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+        '404':
+          description: Property not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Property Hosting]
+      summary: Update a property listing
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyId'
+        - $ref: '#/components/parameters/XUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePropertyRequest'
+      responses:
+        '200':
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+  /api/v1/properties/{id}/sold:
+    patch:
+      tags: [Property Hosting]
+      summary: Mark a property as sold
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyId'
+        - $ref: '#/components/parameters/XUserId'
+      responses:
+        '200':
+          description: Property marked sold
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+  /api/v1/media/photos/{propertyId}:
+    post:
+      tags: [Media]
+      summary: Upload one or more property photos
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdNamed'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Photo upload result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaBatchResponse'
+  /api/v1/media/video/{propertyId}:
+    post:
+      tags: [Media]
+      summary: Upload a property walkthrough video
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdNamed'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Video upload result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaSingleResponse'
+  /api/v1/media/document/{propertyId}:
+    post:
+      tags: [Media]
+      summary: Upload a property document such as EC, patta, or approval
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdNamed'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Document upload result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaSingleResponse'
+  /api/v1/enquiries:
+    post:
+      tags: [Enquiries]
+      summary: Create a buyer enquiry on a property
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEnquiryRequest'
+      responses:
+        '201':
+          description: Enquiry created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enquiry'
+        '409':
+          description: Duplicate enquiry or invalid state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/enquiries/buyer/mine:
+    get:
+      tags: [Enquiries]
+      summary: Get enquiries for the logged-in buyer
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      responses:
+        '200':
+          description: Buyer enquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enquiry'
+  /api/v1/enquiries/agent/mine:
+    get:
+      tags: [Enquiries]
+      summary: Get enquiries for the logged-in agent
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      responses:
+        '200':
+          description: Agent enquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enquiry'
+  /api/v1/enquiries/{id}/status:
+    patch:
+      tags: [Enquiries]
+      summary: Update an enquiry status
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/XUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEnquiryStatusRequest'
+      responses:
+        '200':
+          description: Enquiry updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enquiry'
+  /api/v1/visits:
+    post:
+      tags: [Visits]
+      summary: Schedule a site visit using enquiryId or propertyId
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleVisitRequest'
+      responses:
+        '201':
+          description: Visit scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteVisit'
+  /api/v1/properties/purchase-journeys/mine:
+    get:
+      tags: [Purchase Journey]
+      summary: Get purchase journeys for the current buyer, agent, or admin
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      responses:
+        '200':
+          description: Purchase journeys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PurchaseJourneyResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}:
+    get:
+      tags: [Purchase Journey]
+      summary: Get a purchase journey by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      responses:
+        '200':
+          description: Purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+    patch:
+      tags: [Purchase Journey]
+      summary: Update journey stage, dates, pricing, or next action
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseJourneyRequest'
+      responses:
+        '200':
+          description: Updated purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+  /api/v1/properties/{propertyId}/purchase-journey:
+    get:
+      tags: [Purchase Journey]
+      summary: Get the purchase journey for a property scoped to the current actor
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdNamed'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      responses:
+        '200':
+          description: Purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+        '404':
+          description: Journey not found
+    post:
+      tags: [Purchase Journey]
+      summary: Start a purchase journey after the buyer decides to buy
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdNamed'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartPurchaseJourneyRequest'
+      responses:
+        '201':
+          description: Purchase journey created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+        '409':
+          description: Property is not eligible or workflow is disabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}/documents/{documentKey}:
+    patch:
+      tags: [Purchase Journey]
+      summary: Update a document checklist item
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/DocumentKey'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseJourneyItemRequest'
+      responses:
+        '200':
+          description: Updated purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}/legal/{taskKey}:
+    patch:
+      tags: [Purchase Journey]
+      summary: Update a legal checklist item
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/TaskKey'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseJourneyItemRequest'
+      responses:
+        '200':
+          description: Updated purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}/milestones/{milestoneKey}:
+    patch:
+      tags: [Purchase Journey]
+      summary: Update a milestone payment status
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/MilestoneKey'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseJourneyItemRequest'
+      responses:
+        '200':
+          description: Updated purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}/milestones/{milestoneKey}/reminder:
+    post:
+      tags: [Purchase Journey]
+      summary: Send a reminder for the next unpaid milestone
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/MilestoneKey'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      responses:
+        '200':
+          description: Updated purchase journey after reminder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+        '409':
+          description: Notifications paused or milestone already paid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/properties/purchase-journeys/{journeyId}/complete:
+    post:
+      tags: [Purchase Journey]
+      summary: Complete the purchase workflow and mark the property sold
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/JourneyId'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+      responses:
+        '200':
+          description: Completed purchase journey
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseJourneyResponse'
+        '409':
+          description: Required docs, legal tasks, or milestones are incomplete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      in: header
+      name: X-User-Id
+      required: true
+      schema:
+        type: string
+      description: Current user ID forwarded by the client or gateway
+    XUserRole:
+      in: header
+      name: X-User-Role
+      required: false
+      schema:
+        type: string
+        enum: [BUYER, SELLER, AGENT, ADMIN]
+    PropertyId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    PropertyIdNamed:
+      in: path
+      name: propertyId
+      required: true
+      schema:
+        type: string
+    JourneyId:
+      in: path
+      name: journeyId
+      required: true
+      schema:
+        type: string
+    DocumentKey:
+      in: path
+      name: documentKey
+      required: true
+      schema:
+        type: string
+    TaskKey:
+      in: path
+      name: taskKey
+      required: true
+      schema:
+        type: string
+    MilestoneKey:
+      in: path
+      name: milestoneKey
+      required: true
+      schema:
+        type: string
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+    OtpRequest:
+      type: object
+      required: [mobile]
+      properties:
+        mobile:
+          type: string
+          example: "9876543210"
+    OtpVerifyRequest:
+      type: object
+      required: [mobile, otp]
+      properties:
+        mobile:
+          type: string
+        otp:
+          type: string
+          example: "123456"
+        role:
+          type: string
+          enum: [BUYER, SELLER, AGENT, ADMIN]
+        name:
+          type: string
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        userId:
+          type: string
+        role:
+          type: string
+          enum: [BUYER, SELLER, AGENT, ADMIN]
+        isNewUser:
+          type: boolean
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        mobile:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [BUYER, SELLER, AGENT, ADMIN]
+        fcmToken:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CreatePropertyRequest:
+      type: object
+      required:
+        - title
+        - type
+        - price
+        - latitude
+        - longitude
+        - address
+        - area
+        - mandal
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [PLOT, HOUSE, FLAT, COMMERCIAL, FARM, VILLA, AGRICULTURAL]
+        price:
+          type: number
+          format: double
+        areaSqyd:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: string
+        landmark:
+          type: string
+        area:
+          type: string
+        mandal:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+        sellerId:
+          type: string
+        reraNumber:
+          type: string
+        dharaniPattaNumber:
+          type: string
+        amenities:
+          type: string
+        mediaUrls:
+          type: string
+          description: JSON array string of media URLs
+        thumbnailUrl:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        furnished:
+          type: boolean
+        facingDirection:
+          type: string
+    UpdatePropertyRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          format: double
+        status:
+          type: string
+          enum: [PENDING_REVIEW, ACTIVE, SOLD, RENTED, INACTIVE, REJECTED]
+        amenities:
+          type: string
+        mediaUrls:
+          type: string
+        thumbnailUrl:
+          type: string
+    Property:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [PLOT, HOUSE, FLAT, COMMERCIAL, FARM, VILLA, AGRICULTURAL]
+        price:
+          type: number
+          format: double
+        areaSqyd:
+          type: number
+          format: double
+        pricePerSqyd:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: string
+        landmark:
+          type: string
+        area:
+          type: string
+        mandal:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+        agentId:
+          type: string
+        sellerId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING_REVIEW, ACTIVE, SOLD, RENTED, INACTIVE, REJECTED]
+        verified:
+          type: boolean
+        featured:
+          type: boolean
+        reraNumber:
+          type: string
+        dharaniPattaNumber:
+          type: string
+        amenities:
+          type: string
+        mediaUrls:
+          type: string
+        thumbnailUrl:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        furnished:
+          type: boolean
+        facingDirection:
+          type: string
+        viewsCount:
+          type: integer
+        enquiriesCount:
+          type: integer
+        wishlistCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PropertyPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        number:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    MediaBatchResponse:
+      type: object
+      properties:
+        uploaded:
+          type: array
+          items:
+            type: string
+        errors:
+          type: array
+          items:
+            type: string
+    MediaSingleResponse:
+      type: object
+      properties:
+        url:
+          type: string
+    CreateEnquiryRequest:
+      type: object
+      required: [propertyId]
+      properties:
+        propertyId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        message:
+          type: string
+        sourcePage:
+          type: string
+          example: PROPERTY_DETAIL
+        intentType:
+          type: string
+          example: ENQUIRE
+    UpdateEnquiryStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [NEW, CONTACTED, VISIT_SCHEDULED, VISIT_DONE, NEGOTIATING, DEAL_CLOSED, NOT_INTERESTED, LOST]
+        notes:
+          type: string
+    Enquiry:
+      type: object
+      properties:
+        id:
+          type: string
+        propertyId:
+          type: string
+        buyerId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        sourcePage:
+          type: string
+        intentType:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [NEW, CONTACTED, VISIT_SCHEDULED, VISIT_DONE, NEGOTIATING, DEAL_CLOSED, NOT_INTERESTED, LOST]
+        agentNotes:
+          type: string
+        followUpCount:
+          type: integer
+        lastFollowUpAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+        closeReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ScheduleVisitRequest:
+      type: object
+      properties:
+        enquiryId:
+          type: string
+        propertyId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+      description: Provide enquiryId or propertyId together with scheduledAt
+    SiteVisit:
+      type: object
+      properties:
+        id:
+          type: string
+        enquiryId:
+          type: string
+        propertyId:
+          type: string
+        buyerId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        agentName:
+          type: string
+        agentMobile:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW]
+        agentNotes:
+          type: string
+        buyerFeedback:
+          type: string
+        buyerRating:
+          type: integer
+        cancellationReason:
+          type: string
+        reminderSent1h:
+          type: boolean
+        reminderSent24h:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    FeatureFlagsResponse:
+      type: object
+      properties:
+        purchaseJourneyEnabled:
+          type: boolean
+        legalChecklistEnabled:
+          type: boolean
+        registrationWorkflowEnabled:
+          type: boolean
+        milestonePaymentsEnabled:
+          type: boolean
+    StartPurchaseJourneyRequest:
+      type: object
+      properties:
+        enquiryId:
+          type: string
+        agreedPrice:
+          type: number
+          format: double
+        agreementTargetDate:
+          type: string
+          format: date
+        registrationTargetDate:
+          type: string
+          format: date
+        notificationsEnabled:
+          type: boolean
+        nextAction:
+          type: string
+    UpdatePurchaseJourneyRequest:
+      type: object
+      properties:
+        stage:
+          type: string
+          enum: [DECISION, AGREEMENT, LEGAL_REVIEW, PAYMENT_PLAN, REGISTRATION, COMPLETED]
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, CANCELLED]
+        agreedPrice:
+          type: number
+          format: double
+        agreementTargetDate:
+          type: string
+          format: date
+        registrationTargetDate:
+          type: string
+          format: date
+        notificationsEnabled:
+          type: boolean
+        nextAction:
+          type: string
+    UpdatePurchaseJourneyItemRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          example: READY
+        note:
+          type: string
+    PurchaseJourneyChecklistItem:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        owner:
+          type: string
+          example: LAWYER
+        required:
+          type: boolean
+        status:
+          type: string
+          enum: [PENDING, IN_PROGRESS, READY]
+        note:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    PurchaseJourneyMilestoneItem:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, REMINDER_SENT, PAID]
+        percentage:
+          type: integer
+        amount:
+          type: number
+          format: double
+        dueLabel:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        note:
+          type: string
+        reminderCount:
+          type: integer
+        lastReminderAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PurchaseJourneyResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        propertyId:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        buyerId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        agentId:
+          type: string
+        agentName:
+          type: string
+        agentMobile:
+          type: string
+        enquiryId:
+          type: string
+        stage:
+          type: string
+          enum: [DECISION, AGREEMENT, LEGAL_REVIEW, PAYMENT_PLAN, REGISTRATION, COMPLETED]
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, CANCELLED]
+        listingPrice:
+          type: number
+          format: double
+        agreedPrice:
+          type: number
+          format: double
+        totalPaid:
+          type: number
+          format: double
+        nextAction:
+          type: string
+        notificationsEnabled:
+          type: boolean
+        agreementTargetDate:
+          type: string
+          format: date
+        registrationTargetDate:
+          type: string
+          format: date
+        completedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseJourneyChecklistItem'
+        legalTasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseJourneyChecklistItem'
+        milestones:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseJourneyMilestoneItem'

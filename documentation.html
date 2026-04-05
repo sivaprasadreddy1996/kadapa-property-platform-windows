@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadapa Property Platform - Complete Documentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.7; }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed; top: 0; left: 0; width: 300px; height: 100vh;
+            background: #1e293b; border-right: 1px solid #334155;
+            overflow-y: auto; padding: 20px 0; z-index: 100;
+        }
+        .sidebar h2 { color: #38bdf8; padding: 0 20px 15px; font-size: 18px; border-bottom: 1px solid #334155; margin-bottom: 10px; }
+        .sidebar a {
+            display: block; padding: 8px 20px; color: #94a3b8; text-decoration: none;
+            font-size: 13px; transition: all 0.2s;
+        }
+        .sidebar a:hover { background: #334155; color: #38bdf8; }
+        .sidebar .section-title { color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding: 15px 20px 5px; font-weight: 700; }
+
+        /* Main Content */
+        .main { margin-left: 300px; padding: 40px 60px; max-width: 1200px; }
+
+        h1 { color: #38bdf8; font-size: 36px; margin-bottom: 10px; }
+        h2 { color: #38bdf8; font-size: 26px; margin: 50px 0 20px; padding-bottom: 10px; border-bottom: 2px solid #334155; }
+        h3 { color: #7dd3fc; font-size: 20px; margin: 30px 0 15px; }
+        h4 { color: #bae6fd; font-size: 16px; margin: 20px 0 10px; }
+        p { margin-bottom: 12px; color: #cbd5e1; }
+
+        /* Code blocks */
+        pre {
+            background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+            padding: 16px 20px; overflow-x: auto; margin: 12px 0 20px;
+            font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+        }
+        code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; }
+        p code, li code {
+            background: #334155; padding: 2px 6px; border-radius: 4px; color: #7dd3fc;
+        }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin: 15px 0 25px; }
+        th { background: #1e293b; color: #38bdf8; text-align: left; padding: 12px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 10px 16px; border-bottom: 1px solid #1e293b; font-size: 14px; }
+        tr:hover td { background: #1e293b; }
+
+        /* Method badges */
+        .method {
+            display: inline-block; padding: 3px 10px; border-radius: 4px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.5px; min-width: 60px; text-align: center;
+        }
+        .method-get { background: #065f46; color: #6ee7b7; }
+        .method-post { background: #1e3a5f; color: #7dd3fc; }
+        .method-put { background: #713f12; color: #fbbf24; }
+        .method-patch { background: #581c87; color: #c084fc; }
+        .method-delete { background: #7f1d1d; color: #fca5a5; }
+
+        /* Auth badge */
+        .auth-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .auth-required { background: #fbbf2420; color: #fbbf24; border: 1px solid #fbbf2440; }
+        .auth-public { background: #22c55e20; color: #22c55e; border: 1px solid #22c55e40; }
+
+        /* Cards */
+        .card {
+            background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+            padding: 24px; margin: 15px 0;
+        }
+        .card h4 { margin-top: 0; }
+
+        /* Endpoint block */
+        .endpoint {
+            background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+            margin: 20px 0; overflow: hidden;
+        }
+        .endpoint-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 20px; background: #0f172a; border-bottom: 1px solid #334155;
+            cursor: pointer;
+        }
+        .endpoint-header:hover { background: #1a2744; }
+        .endpoint-path { font-family: 'Cascadia Code', monospace; font-size: 14px; color: #e2e8f0; }
+        .endpoint-desc { color: #94a3b8; font-size: 13px; margin-left: auto; }
+        .endpoint-body { padding: 20px; }
+        .endpoint-body h5 { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 15px 0 8px; }
+        .endpoint-body h5:first-child { margin-top: 0; }
+
+        /* Architecture diagram */
+        .architecture {
+            background: #0f172a; border: 2px solid #334155; border-radius: 12px;
+            padding: 30px; text-align: center; margin: 20px 0;
+        }
+        .arch-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 10px 0; }
+        .arch-box {
+            background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+            padding: 10px 18px; font-size: 13px; min-width: 140px;
+        }
+        .arch-box.gateway { border-color: #38bdf8; color: #38bdf8; }
+        .arch-box.service { border-color: #22c55e; color: #22c55e; }
+        .arch-box.infra { border-color: #f59e0b; color: #f59e0b; }
+        .arch-box.frontend { border-color: #c084fc; color: #c084fc; }
+        .arch-arrow { color: #64748b; font-size: 20px; margin: 5px 0; }
+
+        /* Step cards */
+        .step {
+            display: flex; gap: 16px; margin: 15px 0; padding: 16px 20px;
+            background: #1e293b; border-radius: 8px; border-left: 3px solid #38bdf8;
+        }
+        .step-num {
+            background: #38bdf8; color: #0f172a; width: 28px; height: 28px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px; flex-shrink: 0;
+        }
+
+        /* Alert boxes */
+        .alert {
+            padding: 16px 20px; border-radius: 8px; margin: 15px 0;
+            border-left: 4px solid;
+        }
+        .alert-info { background: #1e3a5f30; border-color: #38bdf8; }
+        .alert-warning { background: #713f1230; border-color: #f59e0b; }
+        .alert-success { background: #065f4630; border-color: #22c55e; }
+        .alert-danger { background: #7f1d1d30; border-color: #ef4444; }
+        .alert strong { display: block; margin-bottom: 4px; }
+
+        /* Port table */
+        .port-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px; margin: 15px 0;
+        }
+        .port-item {
+            background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+            padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .port-item .port { color: #38bdf8; font-family: monospace; font-weight: 700; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Copy button */
+        .copy-btn {
+            position: relative; float: right; background: #334155; color: #94a3b8;
+            border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
+        }
+        .copy-btn:hover { background: #475569; color: #e2e8f0; }
+
+        /* Toggle details */
+        details { margin: 10px 0; }
+        details summary { cursor: pointer; color: #7dd3fc; font-weight: 600; padding: 8px 0; }
+        details summary:hover { color: #38bdf8; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 20px; }
+        }
+
+        .subtitle { color: #94a3b8; font-size: 16px; margin-bottom: 30px; }
+        .tag { display: inline-block; background: #334155; color: #94a3b8; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin: 2px; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<nav class="sidebar">
+    <h2>Kadapa Property Platform</h2>
+
+    <div class="section-title">Getting Started</div>
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#prerequisites">Prerequisites</a>
+    <a href="#env-setup">Environment Setup</a>
+    <a href="#start-docker">Start with Docker</a>
+    <a href="#start-manual">Start Manually</a>
+    <a href="#health-check">Health Check</a>
+
+    <div class="section-title">Infrastructure</div>
+    <a href="#ports">Service Ports</a>
+    <a href="#database">Database Schema</a>
+    <a href="#kafka">Kafka Topics</a>
+
+    <div class="section-title">API Gateway (8080)</div>
+    <a href="#gateway">Gateway &amp; Routing</a>
+    <a href="#auth-flow">Authentication Flow</a>
+    <a href="#jwt">JWT Details</a>
+
+    <div class="section-title">Services</div>
+    <a href="#user-service">User Service (8081)</a>
+    <a href="#property-service">Property Service (8082)</a>
+    <a href="#media-service">Media Service (8083)</a>
+    <a href="#search-service">Search Service (8084)</a>
+    <a href="#enquiry-service">Enquiry Service (8085)</a>
+    <a href="#notification-service">Notification Service (8086)</a>
+    <a href="#visit-service">Visit Service (8087)</a>
+    <a href="#payment-service">Payment Service (8088)</a>
+    <a href="#alert-service">Alert Service (8089)</a>
+    <a href="#analytics-service">Analytics Service (8090)</a>
+    <a href="#review-service">Review Service (8091)</a>
+    <a href="#audit-service">Audit Service (8092)</a>
+
+    <div class="section-title">Frontend</div>
+    <a href="#frontend-web">Web App (3000)</a>
+    <a href="#frontend-admin">Admin Panel (3001)</a>
+
+    <div class="section-title">Testing</div>
+    <a href="#curl-examples">cURL Examples</a>
+    <a href="#postman">Postman Collection</a>
+    <a href="#testing-flow">End-to-End Flow</a>
+</nav>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- ==================== OVERVIEW ==================== -->
+    <h1 id="overview">Kadapa Property Platform</h1>
+    <p class="subtitle">Complete Developer Documentation &mdash; All Services, APIs &amp; Setup Guide</p>
+
+    <div class="card">
+        <p>A full-stack real estate platform for YSR Kadapa district, built with <strong>Spring Boot microservices</strong>, <strong>React</strong> frontends, <strong>PostgreSQL</strong>, <strong>Redis</strong>, <strong>Kafka</strong>, and <strong>Elasticsearch</strong>.</p>
+        <p style="margin-bottom:0;">
+            <span class="tag">Spring Boot 3.2</span>
+            <span class="tag">React 18</span>
+            <span class="tag">PostgreSQL 16</span>
+            <span class="tag">Redis 7</span>
+            <span class="tag">Kafka 7.5</span>
+            <span class="tag">Elasticsearch 8.11</span>
+            <span class="tag">Docker</span>
+            <span class="tag">Razorpay</span>
+            <span class="tag">Firebase FCM</span>
+            <span class="tag">MSG91</span>
+        </p>
+    </div>
+
+    <!-- ==================== ARCHITECTURE ==================== -->
+    <h2 id="architecture">Architecture</h2>
+
+    <div class="architecture">
+        <div class="arch-row">
+            <div class="arch-box frontend">Web App :3000</div>
+            <div class="arch-box frontend">Admin Panel :3001</div>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-row">
+            <div class="arch-box gateway">API Gateway :8080 (JWT Auth, CORS, Routing)</div>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-row">
+            <div class="arch-box service">user :8081</div>
+            <div class="arch-box service">property :8082</div>
+            <div class="arch-box service">media :8083</div>
+            <div class="arch-box service">search :8084</div>
+            <div class="arch-box service">enquiry :8085</div>
+            <div class="arch-box service">notification :8086</div>
+        </div>
+        <div class="arch-row">
+            <div class="arch-box service">visit :8087</div>
+            <div class="arch-box service">payment :8088</div>
+            <div class="arch-box service">alert :8089</div>
+            <div class="arch-box service">analytics :8090</div>
+            <div class="arch-box service">review :8091</div>
+            <div class="arch-box service">audit :8092</div>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-row">
+            <div class="arch-box infra">PostgreSQL :5432</div>
+            <div class="arch-box infra">Redis :6379</div>
+            <div class="arch-box infra">Kafka :9092</div>
+            <div class="arch-box infra">Elasticsearch :9200</div>
+        </div>
+    </div>
+
+    <!-- ==================== PREREQUISITES ==================== -->
+    <h2 id="prerequisites">Prerequisites</h2>
+
+    <h3>Required Software</h3>
+    <table>
+        <thead><tr><th>Software</th><th>Version</th><th>Purpose</th><th>Download</th></tr></thead>
+        <tbody>
+            <tr><td>Java (JDK)</td><td>17+</td><td>Backend microservices</td><td>adoptium.net</td></tr>
+            <tr><td>Maven</td><td>3.8+</td><td>Build backend services</td><td>maven.apache.org</td></tr>
+            <tr><td>Node.js</td><td>18+</td><td>Frontend React apps</td><td>nodejs.org</td></tr>
+            <tr><td>npm</td><td>9+</td><td>Frontend package manager</td><td>Comes with Node.js</td></tr>
+            <tr><td>Docker</td><td>24+</td><td>Container runtime</td><td>docker.com</td></tr>
+            <tr><td>Docker Compose</td><td>2.20+</td><td>Multi-container orchestration</td><td>Comes with Docker Desktop</td></tr>
+            <tr><td>Git</td><td>2.40+</td><td>Version control</td><td>git-scm.com</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Infrastructure Services (auto-started via Docker Compose)</h3>
+    <table>
+        <thead><tr><th>Service</th><th>Version</th><th>Port</th><th>Purpose</th></tr></thead>
+        <tbody>
+            <tr><td>PostgreSQL</td><td>16 Alpine</td><td>5432</td><td>Primary database</td></tr>
+            <tr><td>Redis</td><td>7 Alpine</td><td>6379</td><td>OTP cache, session store</td></tr>
+            <tr><td>Apache Kafka</td><td>7.5.0</td><td>9092</td><td>Event streaming</td></tr>
+            <tr><td>Zookeeper</td><td>7.5.0</td><td>2181</td><td>Kafka coordinator</td></tr>
+            <tr><td>Kafka UI</td><td>latest</td><td>9095</td><td>Kafka web dashboard</td></tr>
+            <tr><td>Elasticsearch</td><td>8.11.0</td><td>9200</td><td>Full-text search engine</td></tr>
+        </tbody>
+    </table>
+
+    <h3>External API Keys (Required)</h3>
+    <table>
+        <thead><tr><th>Service</th><th>Purpose</th><th>Required For</th><th>Sign Up</th></tr></thead>
+        <tbody>
+            <tr><td>MSG91</td><td>SMS / OTP delivery</td><td>user-service, notification-service</td><td>msg91.com</td></tr>
+            <tr><td>Razorpay</td><td>Payment processing</td><td>payment-service</td><td>razorpay.com</td></tr>
+            <tr><td>Firebase FCM</td><td>Push notifications</td><td>notification-service</td><td>console.firebase.google.com</td></tr>
+            <tr><td>Cloudflare R2</td><td>Media file storage</td><td>media-service (production)</td><td>cloudflare.com</td></tr>
+        </tbody>
+    </table>
+
+    <div class="alert alert-info">
+        <strong>Dev Mode:</strong> In development, OTP is printed to service logs (no MSG91 needed) and media files are stored on local filesystem (no R2 needed).
+    </div>
+
+    <!-- ==================== ENVIRONMENT SETUP ==================== -->
+    <h2 id="env-setup">Environment Setup</h2>
+
+    <h3>Step 1: Clone &amp; Configure</h3>
+    <pre><code># Clone the repository
+git clone &lt;repo-url&gt; kadapa-property-platform
+cd kadapa-property-platform
+
+# Copy environment file
+cp .env.example .env</code></pre>
+
+    <h3>Step 2: Edit <code>.env</code> file</h3>
+    <pre><code># ============================================
+# Kadapa Property Platform - Environment Config
+# ============================================
+
+# JWT (CHANGE THIS IN PRODUCTION!)
+JWT_SECRET=kadapa-property-super-secret-key-change-in-production-2024
+
+# PostgreSQL
+DB_URL=jdbc:postgresql://localhost:5432/kadapa_property
+DB_USER=postgres
+DB_PASS=postgres
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+
+# Kafka
+KAFKA_BROKERS=localhost:9092
+
+# MSG91 (SMS/OTP) - Get from msg91.com
+MSG91_AUTH_KEY=YOUR_MSG91_AUTH_KEY_HERE
+MSG91_TEMPLATE_ID=YOUR_MSG91_TEMPLATE_ID_HERE
+MSG91_SENDER_ID=KADPRO
+
+# Cloudflare R2 (Production only)
+R2_ACCESS_KEY=YOUR_R2_ACCESS_KEY_HERE
+R2_SECRET_KEY=YOUR_R2_SECRET_KEY_HERE
+R2_ENDPOINT=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com
+R2_BUCKET=kadapa-property-media
+R2_PUBLIC_URL=https://media.kadapaproperty.in
+
+# Firebase FCM
+FIREBASE_CREDENTIALS_FILE=firebase-service-account.json
+
+# Razorpay - Get from razorpay.com
+RAZORPAY_KEY_ID=rzp_test_YOUR_KEY_HERE
+RAZORPAY_SECRET=YOUR_RAZORPAY_SECRET_HERE</code></pre>
+
+    <div class="alert alert-warning">
+        <strong>Important:</strong> Never commit the <code>.env</code> file to version control. The <code>.env.example</code> has placeholders only.
+    </div>
+
+    <!-- ==================== START WITH DOCKER ==================== -->
+    <h2 id="start-docker">Start with Docker (Recommended)</h2>
+
+    <p>The easiest way to start everything &mdash; infrastructure + all services + frontends:</p>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <strong>Build and start all containers</strong>
+            <pre><code>docker-compose up --build</code></pre>
+            <p>This starts PostgreSQL, Redis, Kafka, Elasticsearch, all 13 backend services, and both frontend apps. Wait ~2-3 minutes for everything to be healthy.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <strong>Verify services are running</strong>
+            <pre><code># Check all containers
+docker-compose ps
+
+# Check API Gateway health
+curl http://localhost:8080/actuator/health</code></pre>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <strong>Access the applications</strong>
+            <table>
+                <tr><td>Web App</td><td><code>http://localhost:3000</code></td></tr>
+                <tr><td>Admin Panel</td><td><code>http://localhost:3001</code></td></tr>
+                <tr><td>API Gateway</td><td><code>http://localhost:8080</code></td></tr>
+                <tr><td>Kafka UI</td><td><code>http://localhost:9095</code></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <strong>Stop all services</strong>
+            <pre><code># Stop (keeps data)
+docker-compose down
+
+# Stop and remove volumes (DELETES ALL DATA)
+docker-compose down -v</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== START MANUALLY ==================== -->
+    <h2 id="start-manual">Start Manually (Development)</h2>
+
+    <p>For development, you may want to start services individually to see logs and debug.</p>
+
+    <h3>Step 1: Start Infrastructure</h3>
+    <pre><code># Start only infrastructure services
+docker-compose up -d postgres redis zookeeper kafka elasticsearch kafka-ui
+
+# Wait for services to be healthy (~30 seconds)
+docker-compose ps</code></pre>
+
+    <h3>Step 2: Initialize Database</h3>
+    <p>The database is auto-initialized by the <code>infrastructure/scripts/init.sql</code> script when PostgreSQL starts for the first time via Docker. If running PostgreSQL manually:</p>
+    <pre><code>psql -U postgres -f infrastructure/scripts/init.sql</code></pre>
+
+    <h3>Step 3: Start Backend Services (each in a separate terminal)</h3>
+
+    <div class="alert alert-info">
+        <strong>Start Order:</strong> Start <code>user-service</code> first, then other services, and <code>api-gateway</code> last.
+    </div>
+
+    <pre><code># Terminal 1 - User Service (start first)
+cd backend/user-service
+mvn spring-boot:run
+
+# Terminal 2 - Property Service
+cd backend/property-service
+mvn spring-boot:run
+
+# Terminal 3 - Media Service
+cd backend/media-service
+mvn spring-boot:run
+
+# Terminal 4 - Search Service
+cd backend/search-service
+mvn spring-boot:run
+
+# Terminal 5 - Enquiry Service
+cd backend/enquiry-service
+mvn spring-boot:run
+
+# Terminal 6 - Notification Service
+cd backend/notification-service
+mvn spring-boot:run
+
+# Terminal 7 - Visit Service
+cd backend/visit-service
+mvn spring-boot:run
+
+# Terminal 8 - Payment Service
+cd backend/payment-service
+mvn spring-boot:run
+
+# Terminal 9 - Alert Service
+cd backend/alert-service
+mvn spring-boot:run
+
+# Terminal 10 - Analytics Service
+cd backend/analytics-service
+mvn spring-boot:run
+
+# Terminal 11 - Review Service
+cd backend/review-service
+mvn spring-boot:run
+
+# Terminal 12 - Audit Service
+cd backend/audit-service
+mvn spring-boot:run
+
+# Terminal 13 - API Gateway (START LAST)
+cd backend/api-gateway
+mvn spring-boot:run</code></pre>
+
+    <h3>Step 4: Start Frontend</h3>
+    <pre><code># Terminal 14 - Web App
+cd frontend/web
+npm install
+npm start
+# Runs on http://localhost:3000
+
+# Terminal 15 - Admin Panel
+cd frontend/admin
+npm install
+npm start
+# Runs on http://localhost:3001</code></pre>
+
+    <!-- ==================== HEALTH CHECK ==================== -->
+    <h2 id="health-check">Health Check</h2>
+
+    <pre><code># Check each service health
+curl http://localhost:8080/actuator/health   # API Gateway
+curl http://localhost:8081/actuator/health   # User Service
+curl http://localhost:8082/actuator/health   # Property Service
+curl http://localhost:8083/actuator/health   # Media Service
+curl http://localhost:8084/actuator/health   # Search Service
+curl http://localhost:8085/actuator/health   # Enquiry Service
+curl http://localhost:8086/actuator/health   # Notification Service
+curl http://localhost:8087/actuator/health   # Visit Service
+curl http://localhost:8088/actuator/health   # Payment Service
+curl http://localhost:8089/actuator/health   # Alert Service
+curl http://localhost:8090/actuator/health   # Analytics Service
+curl http://localhost:8091/actuator/health   # Review Service
+curl http://localhost:8092/actuator/health   # Audit Service</code></pre>
+
+    <p>Expected response for healthy service:</p>
+    <pre><code>{"status":"UP"}</code></pre>
+
+    <!-- ==================== SERVICE PORTS ==================== -->
+    <h2 id="ports">Service Ports</h2>
+
+    <div class="port-grid">
+        <div class="port-item"><span>API Gateway</span><span class="port">:8080</span></div>
+        <div class="port-item"><span>User Service</span><span class="port">:8081</span></div>
+        <div class="port-item"><span>Property Service</span><span class="port">:8082</span></div>
+        <div class="port-item"><span>Media Service</span><span class="port">:8083</span></div>
+        <div class="port-item"><span>Search Service</span><span class="port">:8084</span></div>
+        <div class="port-item"><span>Enquiry Service</span><span class="port">:8085</span></div>
+        <div class="port-item"><span>Notification Service</span><span class="port">:8086</span></div>
+        <div class="port-item"><span>Visit Service</span><span class="port">:8087</span></div>
+        <div class="port-item"><span>Payment Service</span><span class="port">:8088</span></div>
+        <div class="port-item"><span>Alert Service</span><span class="port">:8089</span></div>
+        <div class="port-item"><span>Analytics Service</span><span class="port">:8090</span></div>
+        <div class="port-item"><span>Review Service</span><span class="port">:8091</span></div>
+        <div class="port-item"><span>Audit Service</span><span class="port">:8092</span></div>
+        <div class="port-item"><span>Web App</span><span class="port">:3000</span></div>
+        <div class="port-item"><span>Admin Panel</span><span class="port">:3001</span></div>
+        <div class="port-item"><span>PostgreSQL</span><span class="port">:5432</span></div>
+        <div class="port-item"><span>Redis</span><span class="port">:6379</span></div>
+        <div class="port-item"><span>Kafka</span><span class="port">:9092</span></div>
+        <div class="port-item"><span>Kafka UI</span><span class="port">:9095</span></div>
+        <div class="port-item"><span>Elasticsearch</span><span class="port">:9200</span></div>
+    </div>
+
+    <!-- ==================== DATABASE ==================== -->
+    <h2 id="database">Database Schema</h2>
+
+    <p>Database: <code>kadapa_property</code> (PostgreSQL 16)</p>
+
+    <h3>Tables Overview</h3>
+    <table>
+        <thead><tr><th>Table</th><th>Service</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>users</code></td><td>user-service</td><td>User accounts (buyers, sellers, agents, admins)</td></tr>
+            <tr><td><code>properties</code></td><td>property-service</td><td>Property listings with 30+ columns</td></tr>
+            <tr><td><code>price_history</code></td><td>property-service</td><td>Track price changes over time</td></tr>
+            <tr><td><code>enquiry</code></td><td>enquiry-service</td><td>Buyer enquiries / leads</td></tr>
+            <tr><td><code>site_visit</code></td><td>visit-service</td><td>Scheduled property visits</td></tr>
+            <tr><td><code>wishlist</code></td><td>alert-service</td><td>Saved/favorited properties</td></tr>
+            <tr><td><code>saved_search</code></td><td>alert-service</td><td>Saved search alerts with JSONB filters</td></tr>
+            <tr><td><code>notification_log</code></td><td>notification-service</td><td>SMS/Push notification history</td></tr>
+            <tr><td><code>review</code></td><td>review-service</td><td>Agent &amp; property reviews</td></tr>
+            <tr><td><code>payment</code></td><td>payment-service</td><td>Razorpay payment records</td></tr>
+            <tr><td><code>audit_log</code></td><td>audit-service</td><td>Immutable audit trail</td></tr>
+            <tr><td><code>area_price_index</code></td><td>analytics-service</td><td>Area-wise price index data</td></tr>
+        </tbody>
+    </table>
+
+    <details>
+        <summary>View Full Schema DDL</summary>
+        <pre><code>-- Users Table
+CREATE TABLE users (
+    id VARCHAR(36) PRIMARY KEY,
+    mobile VARCHAR(15) UNIQUE NOT NULL,
+    name VARCHAR(100),
+    email VARCHAR(100),
+    profile_photo_url TEXT,
+    role VARCHAR(20) DEFAULT 'BUYER',         -- BUYER | SELLER | AGENT | ADMIN
+    kyc_status VARCHAR(20) DEFAULT 'PENDING', -- PENDING | SUBMITTED | APPROVED | REJECTED
+    aadhaar_masked VARCHAR(20),
+    aadhaar_verified BOOLEAN DEFAULT FALSE,
+    preferred_language VARCHAR(10) DEFAULT 'ENGLISH',
+    active BOOLEAN DEFAULT TRUE,
+    fcm_token TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Properties Table
+CREATE TABLE properties (
+    id VARCHAR(36) PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    type VARCHAR(20) NOT NULL,                -- PLOT | HOUSE | FLAT | COMMERCIAL | FARM
+    price DECIMAL(15,2) NOT NULL,
+    area_sqyd DECIMAL(10,2),
+    price_per_sqyd DECIMAL(10,2),
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    address TEXT,
+    landmark VARCHAR(200),
+    area VARCHAR(100),
+    mandal VARCHAR(100),
+    district VARCHAR(100) DEFAULT 'YSR Kadapa',
+    pincode VARCHAR(10),
+    agent_id VARCHAR(36) NOT NULL REFERENCES users(id),
+    seller_id VARCHAR(36),
+    status VARCHAR(30) DEFAULT 'PENDING_REVIEW', -- PENDING_REVIEW | ACTIVE | SOLD | REJECTED
+    verified BOOLEAN DEFAULT FALSE,
+    featured BOOLEAN DEFAULT FALSE,
+    featured_until TIMESTAMP,
+    rera_number VARCHAR(50),
+    dharani_patta_number VARCHAR(50),
+    amenities TEXT,
+    media_urls TEXT,                           -- JSON array of URLs
+    thumbnail_url TEXT,
+    bedrooms INT DEFAULT 0,
+    bathrooms INT DEFAULT 0,
+    is_furnished BOOLEAN DEFAULT FALSE,
+    facing_direction VARCHAR(20),
+    views_count INT DEFAULT 0,
+    enquiries_count INT DEFAULT 0,
+    wishlist_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Enquiry Table
+CREATE TABLE enquiry (
+    id VARCHAR(36) PRIMARY KEY,
+    property_id VARCHAR(36) NOT NULL,
+    buyer_id VARCHAR(36) NOT NULL,
+    agent_id VARCHAR(36) NOT NULL,
+    status VARCHAR(30) DEFAULT 'NEW',
+    message TEXT,
+    buyer_name VARCHAR(100),
+    buyer_mobile VARCHAR(15),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(property_id, buyer_id)
+);
+
+-- Site Visit Table
+CREATE TABLE site_visit (
+    id VARCHAR(36) PRIMARY KEY,
+    enquiry_id VARCHAR(36) NOT NULL,
+    property_id VARCHAR(36) NOT NULL,
+    buyer_id VARCHAR(36) NOT NULL,
+    agent_id VARCHAR(36) NOT NULL,
+    scheduled_at TIMESTAMP NOT NULL,
+    status VARCHAR(20) DEFAULT 'SCHEDULED',
+    notes TEXT,
+    feedback TEXT,
+    rating INT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Wishlist Table
+CREATE TABLE wishlist (
+    id VARCHAR(36) PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id VARCHAR(36) NOT NULL,
+    property_id VARCHAR(36) NOT NULL,
+    title VARCHAR(255),
+    thumbnail_url TEXT,
+    mandal VARCHAR(100),
+    price DECIMAL(15,2),
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(user_id, property_id)
+);
+
+-- Saved Search Table
+CREATE TABLE saved_search (
+    id VARCHAR(36) PRIMARY KEY,
+    buyer_id VARCHAR(36) NOT NULL,
+    name VARCHAR(100),
+    filters JSONB,
+    notify_sms BOOLEAN DEFAULT TRUE,
+    notify_push BOOLEAN DEFAULT TRUE,
+    buyer_mobile VARCHAR(15),
+    active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Price History Table
+CREATE TABLE price_history (
+    id VARCHAR(36) PRIMARY KEY,
+    property_id VARCHAR(36) NOT NULL,
+    old_price DECIMAL(15,2),
+    new_price DECIMAL(15,2) NOT NULL,
+    changed_by VARCHAR(36),
+    reason VARCHAR(200),
+    changed_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Notification Log Table
+CREATE TABLE notification_log (
+    id VARCHAR(36) PRIMARY KEY,
+    user_id VARCHAR(36),
+    mobile VARCHAR(15),
+    type VARCHAR(20),              -- SMS | PUSH | EMAIL | WHATSAPP
+    title VARCHAR(200),
+    message TEXT,
+    reference_id VARCHAR(36),
+    reference_type VARCHAR(30),
+    status VARCHAR(20) DEFAULT 'PENDING',
+    error_message TEXT,
+    retry_count INT DEFAULT 0,
+    sent_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Review Table
+CREATE TABLE review (
+    id VARCHAR(36) PRIMARY KEY,
+    reviewer_id VARCHAR(36) NOT NULL,
+    reviewer_name VARCHAR(100),
+    target_type VARCHAR(20) NOT NULL,  -- PROPERTY | AGENT
+    target_id VARCHAR(36) NOT NULL,
+    rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT,
+    flagged BOOLEAN DEFAULT FALSE,
+    flag_reason VARCHAR(50),
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(reviewer_id, target_type, target_id)
+);
+
+-- Payment Table
+CREATE TABLE payment (
+    id VARCHAR(36) PRIMARY KEY,
+    user_id VARCHAR(36) NOT NULL,
+    property_id VARCHAR(36),
+    type VARCHAR(30) NOT NULL,     -- FEATURED_LISTING | AGENT_SUBSCRIPTION | VALUATION_REPORT
+    plan_name VARCHAR(20),
+    amount DECIMAL(10,2) NOT NULL,
+    razorpay_order VARCHAR(100),
+    razorpay_payment VARCHAR(100),
+    status VARCHAR(20) DEFAULT 'PENDING',
+    valid_until TIMESTAMP,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Audit Log Table (IMMUTABLE)
+CREATE TABLE audit_log (
+    id BIGSERIAL PRIMARY KEY,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id VARCHAR(36) NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    actor_id VARCHAR(36),
+    old_value JSONB,
+    new_value JSONB,
+    ip_address VARCHAR(50),
+    ts TIMESTAMP DEFAULT NOW()
+);
+
+-- Area Price Index
+CREATE TABLE area_price_index (
+    id SERIAL PRIMARY KEY,
+    mandal VARCHAR(100) NOT NULL,
+    area VARCHAR(100),
+    property_type VARCHAR(20),
+    avg_price_sqyd DECIMAL(10,2),
+    sample_count INT DEFAULT 0,
+    computed_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(mandal, area, property_type)
+);</code></pre>
+    </details>
+
+    <!-- ==================== KAFKA ==================== -->
+    <h2 id="kafka">Kafka Topics &amp; Events</h2>
+
+    <table>
+        <thead><tr><th>Topic</th><th>Producer</th><th>Consumers</th><th>Purpose</th></tr></thead>
+        <tbody>
+            <tr><td><code>property.created</code></td><td>property-service</td><td>search, notification, audit</td><td>Index new property, notify saved-search matches</td></tr>
+            <tr><td><code>property.updated</code></td><td>property-service</td><td>search, audit</td><td>Re-index updated property</td></tr>
+            <tr><td><code>property.sold</code></td><td>property-service</td><td>search, audit</td><td>Remove from search index</td></tr>
+            <tr><td><code>enquiry.created</code></td><td>enquiry-service</td><td>notification, audit</td><td>SMS + Push to agent about new lead</td></tr>
+            <tr><td><code>enquiry.status.updated</code></td><td>enquiry-service</td><td>audit</td><td>Track enquiry lifecycle</td></tr>
+            <tr><td><code>price.dropped</code></td><td>property-service</td><td>notification</td><td>Alert wishlist users of price drop</td></tr>
+            <tr><td><code>visit.scheduled</code></td><td>visit-service</td><td>notification, audit</td><td>SMS to buyer + agent about visit</td></tr>
+            <tr><td><code>payment.completed</code></td><td>payment-service</td><td>audit</td><td>Log payment event</td></tr>
+        </tbody>
+    </table>
+
+    <div class="alert alert-info">
+        <strong>Kafka UI:</strong> View topics, messages, and consumer groups at <code>http://localhost:9095</code>
+    </div>
+
+    <!-- ==================== API GATEWAY ==================== -->
+    <h2 id="gateway">API Gateway (Port 8080)</h2>
+
+    <p>All API requests go through the gateway at <code>http://localhost:8080</code>. The gateway handles JWT authentication, CORS, and routes requests to the appropriate service.</p>
+
+    <h3>Route Mapping</h3>
+    <table>
+        <thead><tr><th>Path Pattern</th><th>Routed To</th><th>Port</th></tr></thead>
+        <tbody>
+            <tr><td><code>/api/v1/auth/**</code></td><td>user-service</td><td>8081</td></tr>
+            <tr><td><code>/api/v1/users/**</code></td><td>user-service</td><td>8081</td></tr>
+            <tr><td><code>/api/v1/properties/**</code></td><td>property-service</td><td>8082</td></tr>
+            <tr><td><code>/api/v1/media/**</code></td><td>media-service</td><td>8083</td></tr>
+            <tr><td><code>/api/v1/search/**</code></td><td>search-service</td><td>8084</td></tr>
+            <tr><td><code>/api/v1/enquiries/**</code></td><td>enquiry-service</td><td>8085</td></tr>
+            <tr><td><code>/api/v1/notifications/**</code></td><td>notification-service</td><td>8086</td></tr>
+            <tr><td><code>/api/v1/visits/**</code></td><td>visit-service</td><td>8087</td></tr>
+            <tr><td><code>/api/v1/payments/**</code></td><td>payment-service</td><td>8088</td></tr>
+            <tr><td><code>/api/v1/alerts/**</code></td><td>alert-service</td><td>8089</td></tr>
+            <tr><td><code>/api/v1/wishlist/**</code></td><td>alert-service</td><td>8089</td></tr>
+            <tr><td><code>/api/v1/analytics/**</code></td><td>analytics-service</td><td>8090</td></tr>
+            <tr><td><code>/api/v1/reviews/**</code></td><td>review-service</td><td>8091</td></tr>
+            <tr><td><code>/api/v1/audit/**</code></td><td>audit-service</td><td>8092</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Public Endpoints (No JWT Required)</h3>
+    <pre><code>POST /api/v1/auth/otp/send
+POST /api/v1/auth/otp/verify
+POST /api/v1/auth/refresh
+GET  /api/v1/properties/search
+GET  /api/v1/properties/nearby
+GET  /api/v1/properties/featured
+GET  /api/v1/properties/{id}
+GET  /api/v1/search/**
+GET  /api/v1/reviews/**
+GET  /api/v1/analytics/**
+GET  /api/v1/payments/plans
+GET  /actuator/health</code></pre>
+
+    <h3>CORS Configuration</h3>
+    <pre><code>Allowed Origins:
+  - http://localhost:3000   (web app)
+  - http://localhost:3001   (admin panel)
+  - https://kadapaproperty.in
+  - https://www.kadapaproperty.in
+  - https://admin.kadapaproperty.in
+
+Allowed Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+Allowed Headers: * (all)
+Allow Credentials: true
+Max Age: 3600 seconds</code></pre>
+
+    <!-- ==================== AUTH FLOW ==================== -->
+    <h2 id="auth-flow">Authentication Flow</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <strong>Send OTP</strong> &mdash; User enters mobile number
+            <pre><code>POST http://localhost:8080/api/v1/auth/otp/send
+Content-Type: application/json
+
+{
+  "mobile": "9876543210"
+}</code></pre>
+            <p>Response: <code>{"message": "OTP sent successfully"}</code></p>
+            <p><em>Dev mode: Check user-service logs for OTP: <code>[DEV MODE] OTP for ...3210: 847291</code></em></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <strong>Verify OTP</strong> &mdash; New user (with role/name) or existing user
+            <pre><code># New user registration + login
+POST http://localhost:8080/api/v1/auth/otp/verify
+Content-Type: application/json
+
+{
+  "mobile": "9876543210",
+  "otp": "847291",
+  "role": "AGENT",
+  "name": "Ravi Kumar"
+}
+
+# Existing user login
+{
+  "mobile": "9876543210",
+  "otp": "847291"
+}</code></pre>
+            <p>Response:</p>
+            <pre><code>{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "userId": "a1b2c3d4-...",
+  "role": "AGENT",
+  "isNewUser": true
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <strong>Use Access Token</strong> &mdash; Include in all protected API calls
+            <pre><code>GET http://localhost:8080/api/v1/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...</code></pre>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <strong>Refresh Token</strong> &mdash; When access token expires (15 min)
+            <pre><code>POST http://localhost:8080/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9..."
+}</code></pre>
+            <p>Response: <code>{"accessToken": "new_token_here..."}</code></p>
+        </div>
+    </div>
+
+    <!-- ==================== JWT ==================== -->
+    <h2 id="jwt">JWT Details</h2>
+    <table>
+        <thead><tr><th>Property</th><th>Value</th></tr></thead>
+        <tbody>
+            <tr><td>Algorithm</td><td>HMAC SHA256</td></tr>
+            <tr><td>Library</td><td>JJWT 0.11.5</td></tr>
+            <tr><td>Access Token Expiry</td><td>15 minutes</td></tr>
+            <tr><td>Refresh Token Expiry</td><td>30 days</td></tr>
+            <tr><td>Claims: <code>sub</code></td><td>userId (UUID)</td></tr>
+            <tr><td>Claims: <code>role</code></td><td>BUYER | SELLER | AGENT | ADMIN</td></tr>
+        </tbody>
+    </table>
+
+    <p>Gateway extracts JWT and forwards these headers to downstream services:</p>
+    <pre><code>X-User-Id: a1b2c3d4-e5f6-...
+X-User-Role: AGENT</code></pre>
+
+    <!-- ==================== USER SERVICE ==================== -->
+    <h2 id="user-service">User Service (Port 8081)</h2>
+    <p>Handles OTP authentication, user registration, JWT token management, and user profiles.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Redis (OTP cache), Kafka (producer), MSG91 (SMS)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/otp/send</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Send OTP to mobile number</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "mobile": "9876543210"    // 10 digits, must start with 6-9
+}</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "message": "OTP sent successfully"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/auth/otp/send \
+  -H "Content-Type: application/json" \
+  -d '{"mobile": "9876543210"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/otp/verify</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Verify OTP &amp; login/register</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body (New User)</h5>
+            <pre><code>{
+  "mobile": "9876543210",
+  "otp": "847291",
+  "role": "AGENT",           // BUYER | SELLER | AGENT
+  "name": "Ravi Kumar"
+}</code></pre>
+            <h5>Request Body (Existing User)</h5>
+            <pre><code>{
+  "mobile": "9876543210",
+  "otp": "847291"
+}</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "userId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "role": "AGENT",
+  "isNewUser": true
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/auth/otp/verify \
+  -H "Content-Type: application/json" \
+  -d '{"mobile":"9876543210","otp":"847291","role":"AGENT","name":"Ravi Kumar"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/refresh</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Refresh access token</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9..."
+}</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9..."
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refreshToken": "YOUR_REFRESH_TOKEN"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/auth/me</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Get current user profile</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Headers</h5>
+            <pre><code>Authorization: Bearer &lt;access_token&gt;</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "id": "a1b2c3d4-...",
+  "mobile": "9876543210",
+  "name": "Ravi Kumar",
+  "role": "AGENT",
+  "kycStatus": "PENDING",
+  "active": true,
+  "createdAt": "2024-03-15T10:30:00"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/auth/me \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-put">PUT</span>
+            <span class="endpoint-path">/api/v1/auth/fcm-token</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Update Firebase push token</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "fcmToken": "firebase_cloud_messaging_token_here"
+}</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "message": "FCM token updated"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X PUT http://localhost:8080/api/v1/auth/fcm-token \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"fcmToken": "your_fcm_token"}'</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== PROPERTY SERVICE ==================== -->
+    <h2 id="property-service">Property Service (Port 8082)</h2>
+    <p>Manages property listings &mdash; CRUD, search, geospatial queries, featured listings.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (producer)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/properties</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Create property listing</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "title": "200 sq.yd Plot in Gandhinagar",            // required
+  "description": "Prime location plot near main road",
+  "type": "PLOT",                                       // required: PLOT | HOUSE | FLAT | COMMERCIAL | FARM
+  "price": 2500000,                                     // required, positive number
+  "areaSqyd": 200,
+  "latitude": 14.4674,                                  // required
+  "longitude": 79.3218,                                 // required
+  "address": "Plot No. 45, Gandhinagar Layout",         // required
+  "landmark": "Near Venkateswara Temple",
+  "area": "Gandhinagar",                                // required
+  "mandal": "Kadapa",                                   // required
+  "district": "YSR Kadapa",
+  "pincode": "516001",
+  "reraNumber": "AP-RERA-2024-0001",
+  "dharaniPattaNumber": "KDP-2024-12345",
+  "amenities": "Electricity, Water, Road access, Drainage",
+  "mediaUrls": "[\"https://media.example.com/photo1.jpg\"]",
+  "thumbnailUrl": "https://media.example.com/thumb.jpg",
+  "bedrooms": 0,
+  "bathrooms": 0,
+  "furnished": false,
+  "facingDirection": "East"                             // North | East | South | West
+}</code></pre>
+            <h5>Response (201 Created)</h5>
+            <pre><code>{
+  "id": "prop-uuid-1234",
+  "title": "200 sq.yd Plot in Gandhinagar",
+  "type": "PLOT",
+  "price": 2500000,
+  "status": "PENDING_REVIEW",
+  "agentId": "agent-uuid",
+  "createdAt": "2024-03-15T10:30:00",
+  ...
+}</code></pre>
+            <h5>Kafka Event</h5>
+            <p>Publishes to <code>property.created</code> topic</p>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/properties \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "200 sq.yd Plot in Gandhinagar",
+    "type": "PLOT",
+    "price": 2500000,
+    "areaSqyd": 200,
+    "latitude": 14.4674,
+    "longitude": 79.3218,
+    "address": "Plot No. 45, Gandhinagar",
+    "area": "Gandhinagar",
+    "mandal": "Kadapa"
+  }'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/properties/{id}</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Get property by ID</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/properties/prop-uuid-1234</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/properties/search</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Search properties (paginated)</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>minPrice</code></td><td>BigDecimal</td><td>-</td><td>Minimum price filter</td></tr>
+                    <tr><td><code>maxPrice</code></td><td>BigDecimal</td><td>-</td><td>Maximum price filter</td></tr>
+                    <tr><td><code>type</code></td><td>String</td><td>-</td><td>PLOT | HOUSE | FLAT | COMMERCIAL | FARM</td></tr>
+                    <tr><td><code>mandal</code></td><td>String</td><td>-</td><td>Filter by mandal name</td></tr>
+                    <tr><td><code>page</code></td><td>int</td><td>0</td><td>Page number (zero-indexed)</td></tr>
+                    <tr><td><code>size</code></td><td>int</td><td>20</td><td>Results per page</td></tr>
+                </tbody>
+            </table>
+            <h5>cURL Examples</h5>
+            <pre><code># All properties
+curl "http://localhost:8080/api/v1/properties/search"
+
+# Plots under 30 lakhs in Kadapa
+curl "http://localhost:8080/api/v1/properties/search?type=PLOT&amp;maxPrice=3000000&amp;mandal=Kadapa"
+
+# Page 2 with 10 results
+curl "http://localhost:8080/api/v1/properties/search?page=1&amp;size=10"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/properties/nearby</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Geospatial nearby search</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>lat</code></td><td>double</td><td><em>required</em></td><td>Latitude of center point</td></tr>
+                    <tr><td><code>lng</code></td><td>double</td><td><em>required</em></td><td>Longitude of center point</td></tr>
+                    <tr><td><code>radiusKm</code></td><td>double</td><td>5</td><td>Search radius in kilometers</td></tr>
+                </tbody>
+            </table>
+            <h5>cURL</h5>
+            <pre><code>curl "http://localhost:8080/api/v1/properties/nearby?lat=14.4674&amp;lng=79.3218&amp;radiusKm=10"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/properties/featured</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Get featured listings</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/properties/featured</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/properties/agent/my-listings</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Get agent's own properties</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/properties/agent/my-listings \
+  -H "Authorization: Bearer YOUR_AGENT_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-put">PUT</span>
+            <span class="endpoint-path">/api/v1/properties/{id}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Update property</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body (partial update)</h5>
+            <pre><code>{
+  "title": "Updated Title",
+  "price": 2400000,
+  "description": "Updated description",
+  "status": "ACTIVE",
+  "amenities": "Electricity, Water, Road, Park",
+  "mediaUrls": "[\"url1\", \"url2\"]",
+  "thumbnailUrl": "new_thumb_url"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X PUT http://localhost:8080/api/v1/properties/PROPERTY_ID \
+  -H "Authorization: Bearer YOUR_AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"price": 2400000, "status": "ACTIVE"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-patch">PATCH</span>
+            <span class="endpoint-path">/api/v1/properties/{id}/sold</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Mark property as sold</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl -X PATCH http://localhost:8080/api/v1/properties/PROPERTY_ID/sold \
+  -H "Authorization: Bearer YOUR_AGENT_TOKEN"</code></pre>
+            <h5>Kafka Event</h5>
+            <p>Publishes to <code>property.sold</code> topic</p>
+        </div>
+    </div>
+
+    <!-- ==================== MEDIA SERVICE ==================== -->
+    <h2 id="media-service">Media Service (Port 8083)</h2>
+    <p>Handles file uploads &mdash; photos, videos, documents. Supports Cloudflare R2 (production) and local filesystem (development).</p>
+    <p><strong>Dependencies:</strong> Cloudflare R2 (prod) or local filesystem (dev)</p>
+
+    <div class="alert alert-info">
+        <strong>Dev Mode Storage:</strong> Files saved to <code>D:/Dream/kadapa-property-platform-windows/media-uploads/</code><br>
+        Served at <code>http://localhost:8083/media/</code>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/media/photos/{propertyId}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Upload multiple photos</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request</h5>
+            <pre><code>Content-Type: multipart/form-data
+Max total size: 200MB
+Supported formats: JPG, PNG, WebP</code></pre>
+            <h5>Response (200 OK)</h5>
+            <pre><code>{
+  "uploaded": [
+    "http://localhost:8083/media/2024/03/photo1.jpg",
+    "http://localhost:8083/media/2024/03/photo2.jpg"
+  ],
+  "errors": []
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/media/photos/PROPERTY_ID \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "files=@photo1.jpg" \
+  -F "files=@photo2.jpg"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/media/video/{propertyId}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Upload video</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/media/video/PROPERTY_ID \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "file=@property_video.mp4"</code></pre>
+            <h5>Response</h5>
+            <pre><code>{
+  "url": "http://localhost:8083/media/2024/03/property_video.mp4"
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/media/document/{propertyId}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Upload document (PDF/DOC)</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Use Cases</h5>
+            <p>Patta documents, EC (Encumbrance Certificate), Layout approval, RERA certificate</p>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/media/document/PROPERTY_ID \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "file=@patta_document.pdf"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-delete">DELETE</span>
+            <span class="endpoint-path">/api/v1/media?key={key}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Delete media file</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl -X DELETE "http://localhost:8080/api/v1/media?key=2024/03/photo1.jpg" \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== SEARCH SERVICE ==================== -->
+    <h2 id="search-service">Search Service (Port 8084)</h2>
+    <p>Elasticsearch-powered full-text search with geospatial queries and autocomplete.</p>
+    <p><strong>Dependencies:</strong> Elasticsearch, Kafka (consumer for property events)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/search</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Advanced search with filters</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>query</code></td><td>String</td><td>-</td><td>Full-text search (title, address, landmark)</td></tr>
+                    <tr><td><code>type</code></td><td>String</td><td>-</td><td>PLOT | HOUSE | FLAT | COMMERCIAL | FARM</td></tr>
+                    <tr><td><code>mandal</code></td><td>String</td><td>-</td><td>Kadapa | Proddutur | Jammalamadugu | etc</td></tr>
+                    <tr><td><code>minPrice</code></td><td>Double</td><td>-</td><td>Minimum price</td></tr>
+                    <tr><td><code>maxPrice</code></td><td>Double</td><td>-</td><td>Maximum price</td></tr>
+                    <tr><td><code>lat</code></td><td>Double</td><td>-</td><td>Center latitude (for geo search)</td></tr>
+                    <tr><td><code>lng</code></td><td>Double</td><td>-</td><td>Center longitude (for geo search)</td></tr>
+                    <tr><td><code>radiusKm</code></td><td>Double</td><td>10</td><td>Search radius in km</td></tr>
+                    <tr><td><code>minBedrooms</code></td><td>Integer</td><td>-</td><td>Minimum bedrooms</td></tr>
+                    <tr><td><code>verifiedOnly</code></td><td>Boolean</td><td>-</td><td>Only verified listings</td></tr>
+                    <tr><td><code>page</code></td><td>int</td><td>0</td><td>Page number</td></tr>
+                    <tr><td><code>size</code></td><td>int</td><td>20</td><td>Results per page</td></tr>
+                </tbody>
+            </table>
+            <h5>cURL Examples</h5>
+            <pre><code># Full-text search
+curl "http://localhost:8080/api/v1/search?query=gandhinagar+plot"
+
+# Filter by type and price
+curl "http://localhost:8080/api/v1/search?type=PLOT&amp;minPrice=1000000&amp;maxPrice=3000000&amp;mandal=Kadapa"
+
+# Geo search (properties within 5km of a point)
+curl "http://localhost:8080/api/v1/search?lat=14.4674&amp;lng=79.3218&amp;radiusKm=5"
+
+# Verified houses with 3+ bedrooms
+curl "http://localhost:8080/api/v1/search?type=HOUSE&amp;minBedrooms=3&amp;verifiedOnly=true"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/search/autocomplete</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Search autocomplete suggestions</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl "http://localhost:8080/api/v1/search/autocomplete?prefix=gand"
+
+# Response
+["Gandhinagar", "Gandhi Nagar Layout", "Gandhinagar Colony"]</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== ENQUIRY SERVICE ==================== -->
+    <h2 id="enquiry-service">Enquiry Service (Port 8085)</h2>
+    <p>Lead/CRM management &mdash; buyers create enquiries on properties, agents manage the pipeline.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (producer)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/enquiries</span>
+            <span class="auth-badge auth-required">Auth Required (Buyer)</span>
+            <span class="endpoint-desc">Create enquiry on a property</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "propertyId": "prop-uuid-1234",
+  "agentId": "agent-uuid-5678",
+  "buyerName": "Suresh Reddy",
+  "buyerMobile": "9876543210",
+  "propertyTitle": "200 sq.yd Plot in Gandhinagar",
+  "propertyAddress": "Plot No. 45, Gandhinagar",
+  "message": "I am interested in this plot. Please share more details."
+}</code></pre>
+            <h5>Response (201 Created)</h5>
+            <pre><code>{
+  "id": "enq-uuid-1234",
+  "propertyId": "prop-uuid-1234",
+  "buyerId": "buyer-uuid",
+  "agentId": "agent-uuid-5678",
+  "status": "NEW",
+  "message": "I am interested in this plot...",
+  "createdAt": "2024-03-15T10:30:00"
+}</code></pre>
+            <h5>Kafka Event</h5>
+            <p>Publishes to <code>enquiry.created</code> &rarr; notification-service sends SMS/Push to agent</p>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/enquiries \
+  -H "Authorization: Bearer BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propertyId": "PROPERTY_ID",
+    "agentId": "AGENT_ID",
+    "buyerName": "Suresh Reddy",
+    "buyerMobile": "9876543210",
+    "message": "I am interested in this plot."
+  }'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/enquiries/agent/mine</span>
+            <span class="auth-badge auth-required">Auth Required (Agent)</span>
+            <span class="endpoint-desc">Get agent's received enquiries</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/enquiries/agent/mine \
+  -H "Authorization: Bearer AGENT_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/enquiries/agent/stats</span>
+            <span class="auth-badge auth-required">Auth Required (Agent)</span>
+            <span class="endpoint-desc">Get agent enquiry statistics</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{
+  "total": 50,
+  "new": 10,
+  "contacted": 15,
+  "visited": 20,
+  "converted": 5
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/enquiries/agent/stats \
+  -H "Authorization: Bearer AGENT_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/enquiries/buyer/mine</span>
+            <span class="auth-badge auth-required">Auth Required (Buyer)</span>
+            <span class="endpoint-desc">Get buyer's sent enquiries</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/enquiries/buyer/mine \
+  -H "Authorization: Bearer BUYER_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/enquiries/property/{propertyId}</span>
+            <span class="auth-badge auth-required">Auth Required (Agent)</span>
+            <span class="endpoint-desc">Get all enquiries for a property</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/enquiries/property/PROPERTY_ID \
+  -H "Authorization: Bearer AGENT_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-patch">PATCH</span>
+            <span class="endpoint-path">/api/v1/enquiries/{id}/status</span>
+            <span class="auth-badge auth-required">Auth Required (Agent)</span>
+            <span class="endpoint-desc">Update enquiry status</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "status": "CONTACTED",     // NEW | CONTACTED | VISIT_SCHEDULED | VISIT_DONE |
+                             // NEGOTIATING | DEAL_CLOSED | NOT_INTERESTED | LOST
+  "notes": "Called buyer, interested in visiting next week"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X PATCH http://localhost:8080/api/v1/enquiries/ENQUIRY_ID/status \
+  -H "Authorization: Bearer AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "CONTACTED", "notes": "Called buyer"}'</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICATION SERVICE ==================== -->
+    <h2 id="notification-service">Notification Service (Port 8086)</h2>
+    <p>Sends SMS (MSG91) and push notifications (Firebase FCM). Listens to Kafka events &mdash; no REST endpoints to call directly.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (consumer), MSG91, Firebase FCM</p>
+
+    <div class="alert alert-info">
+        <strong>No REST API:</strong> This service is event-driven. It consumes Kafka messages and sends notifications automatically.
+    </div>
+
+    <h3>Kafka Event Handlers</h3>
+    <table>
+        <thead><tr><th>Event</th><th>Action</th></tr></thead>
+        <tbody>
+            <tr><td><code>enquiry.created</code></td><td>Send SMS + Push notification to agent about new lead</td></tr>
+            <tr><td><code>visit.scheduled</code></td><td>Send SMS to both buyer and agent with visit details</td></tr>
+            <tr><td><code>price.dropped</code></td><td>Alert wishlist users about price drop (planned)</td></tr>
+            <tr><td><code>property.created</code></td><td>Check saved searches, notify matching buyers (planned)</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Notification Strategy</h3>
+    <p><strong>Fallback flow:</strong> Try Firebase Push first &rarr; if FCM token missing or fails &rarr; fall back to SMS via MSG91</p>
+
+    <!-- ==================== VISIT SERVICE ==================== -->
+    <h2 id="visit-service">Visit Service (Port 8087)</h2>
+    <p>Schedule and manage property site visits between buyers and agents.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (producer)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/visits</span>
+            <span class="auth-badge auth-required">Auth Required (Buyer)</span>
+            <span class="endpoint-desc">Schedule a site visit</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "enquiryId": "enq-uuid-1234",
+  "propertyId": "prop-uuid-1234",
+  "agentId": "agent-uuid-5678",
+  "buyerName": "Suresh Reddy",
+  "buyerMobile": "9876543210",
+  "propertyTitle": "200 sq.yd Plot in Gandhinagar",
+  "propertyAddress": "Plot No. 45, Gandhinagar",
+  "scheduledAt": "2024-03-20T14:30:00"
+}</code></pre>
+            <h5>Response (201 Created)</h5>
+            <pre><code>{
+  "id": "visit-uuid-1234",
+  "enquiryId": "enq-uuid-1234",
+  "propertyId": "prop-uuid-1234",
+  "status": "SCHEDULED",
+  "scheduledAt": "2024-03-20T14:30:00",
+  "createdAt": "2024-03-15T10:30:00"
+}</code></pre>
+            <h5>Kafka Event</h5>
+            <p>Publishes to <code>visit.scheduled</code> &rarr; SMS sent to buyer + agent</p>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/visits \
+  -H "Authorization: Bearer BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "enquiryId": "ENQUIRY_ID",
+    "propertyId": "PROPERTY_ID",
+    "agentId": "AGENT_ID",
+    "buyerName": "Suresh Reddy",
+    "buyerMobile": "9876543210",
+    "propertyTitle": "200 sq.yd Plot",
+    "propertyAddress": "Gandhinagar",
+    "scheduledAt": "2024-03-20T14:30:00"
+  }'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-patch">PATCH</span>
+            <span class="endpoint-path">/api/v1/visits/{id}/status</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Update visit status</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "status": "CONFIRMED",    // CONFIRMED | COMPLETED | CANCELLED | NO_SHOW
+  "notes": "Visit confirmed for 2:30 PM"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X PATCH http://localhost:8080/api/v1/visits/VISIT_ID/status \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "CONFIRMED", "notes": "Confirmed for 2:30 PM"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/visits/{id}/feedback</span>
+            <span class="auth-badge auth-required">Auth Required (Buyer)</span>
+            <span class="endpoint-desc">Submit visit feedback</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "feedback": "The property matches the listing. Good location, near main road.",
+  "rating": 4               // 1-5 scale
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/visits/VISIT_ID/feedback \
+  -H "Authorization: Bearer BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"feedback": "Good property, nice location", "rating": 4}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/visits/agent/mine</span>
+            <span class="auth-badge auth-required">Auth Required (Agent)</span>
+            <span class="endpoint-desc">Get agent's scheduled visits</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/visits/agent/mine \
+  -H "Authorization: Bearer AGENT_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/visits/buyer/mine</span>
+            <span class="auth-badge auth-required">Auth Required (Buyer)</span>
+            <span class="endpoint-desc">Get buyer's scheduled visits</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/visits/buyer/mine \
+  -H "Authorization: Bearer BUYER_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== PAYMENT SERVICE ==================== -->
+    <h2 id="payment-service">Payment Service (Port 8088)</h2>
+    <p>Razorpay integration for featured listings and agent subscriptions.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Razorpay API</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/payments/plans</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Get subscription plans</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>[
+  {
+    "name": "SILVER",
+    "price": 499,
+    "listings": 10,
+    "features": ["10 listings/month", "Basic analytics", "Email support"]
+  },
+  {
+    "name": "GOLD",
+    "price": 999,
+    "listings": 999,
+    "features": ["Unlimited listings", "Advanced analytics", "Priority support", "Featured badge"]
+  },
+  {
+    "name": "PLATINUM",
+    "price": 1999,
+    "listings": 999,
+    "features": ["Everything in Gold", "Buyer requirement leads", "Dedicated RM", "Monthly market report"]
+  }
+]</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/payments/plans</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/payments/order</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Create Razorpay payment order</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "type": "FEATURED_LISTING",    // FEATURED_LISTING | AGENT_SUBSCRIPTION | VALUATION_REPORT
+  "propertyId": "prop-uuid",     // required for FEATURED_LISTING
+  "planName": "GOLD",            // required for AGENT_SUBSCRIPTION (SILVER | GOLD | PLATINUM)
+  "description": "Feature my plot listing"
+}</code></pre>
+            <h5>Response</h5>
+            <pre><code>{
+  "paymentId": "internal-payment-uuid",
+  "razorpayOrderId": "order_NxGr8kK1234",
+  "razorpayKeyId": "rzp_test_XXXXX",
+  "amount": 999,
+  "currency": "INR"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/payments/order \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"type": "AGENT_SUBSCRIPTION", "planName": "GOLD"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/payments/verify</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Verify Razorpay payment</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "razorpayOrderId": "order_NxGr8kK1234",
+  "razorpayPaymentId": "pay_NxGr8kK5678",
+  "razorpaySignature": "signature_hash_from_razorpay"
+}</code></pre>
+            <h5>Response</h5>
+            <pre><code>{
+  "id": "payment-uuid",
+  "status": "COMPLETED",
+  "type": "AGENT_SUBSCRIPTION",
+  "amount": 999,
+  "validUntil": "2024-04-15T10:30:00"
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/payments/verify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "razorpayOrderId": "order_NxGr8kK1234",
+    "razorpayPaymentId": "pay_NxGr8kK5678",
+    "razorpaySignature": "SIGNATURE_HASH"
+  }'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/payments/my</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Get user's payment history</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/payments/my \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/payments/subscription/active</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Check active subscription status</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{"active": true}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/payments/subscription/active \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== ALERT SERVICE ==================== -->
+    <h2 id="alert-service">Alert Service (Port 8089)</h2>
+    <p>Saved search alerts and wishlist/favorites management.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka</p>
+
+    <h3>Saved Search Alerts</h3>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/alerts</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Create saved search alert</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "name": "Gandhinagar Plots under 30L",
+  "filters": {
+    "mandal": "Kadapa",
+    "area": "Gandhinagar",
+    "type": "PLOT",
+    "maxPrice": 3000000
+  }
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/alerts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Gandhinagar Plots under 30L",
+    "filters": {"mandal":"Kadapa","type":"PLOT","maxPrice":3000000}
+  }'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/alerts</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Get buyer's saved searches</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/alerts \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-delete">DELETE</span>
+            <span class="endpoint-path">/api/v1/alerts/{id}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Delete saved search</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl -X DELETE http://localhost:8080/api/v1/alerts/ALERT_ID \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <h3>Wishlist</h3>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/wishlist</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Add property to wishlist</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "propertyId": "prop-uuid-1234",
+  "title": "200 sq.yd Plot in Gandhinagar",
+  "thumbnailUrl": "https://media.example.com/thumb.jpg",
+  "mandal": "Kadapa",
+  "price": 2500000
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/wishlist \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"propertyId":"PROPERTY_ID","title":"200 sq.yd Plot","mandal":"Kadapa","price":2500000}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/wishlist</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Get user's wishlist</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/wishlist \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/wishlist/{propertyId}/check</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Check if property is wishlisted</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{"wishlisted": true}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/wishlist/PROPERTY_ID/check \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-delete">DELETE</span>
+            <span class="endpoint-path">/api/v1/wishlist/{propertyId}</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Remove from wishlist</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl -X DELETE http://localhost:8080/api/v1/wishlist/PROPERTY_ID \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== ANALYTICS SERVICE ==================== -->
+    <h2 id="analytics-service">Analytics Service (Port 8090)</h2>
+    <p>Platform KPIs, demand heatmaps, price trends, and agent performance metrics.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (consumer)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/platform/kpis</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Platform-wide KPI dashboard</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{
+  "totalProperties": 1250,
+  "totalUsers": 850,
+  "totalEnquiries": 3420,
+  "monthlyRevenue": 125000,
+  "avgPricePerSqyd": 3500,
+  "featuredListings": 42
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/analytics/platform/kpis</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/heatmap</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Demand heatmap by area</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>[
+  {
+    "mandal": "Kadapa",
+    "area": "Gandhinagar",
+    "lat": 14.4674,
+    "lng": 79.3218,
+    "demandScore": 85,
+    "listingsCount": 150,
+    "avgPrice": 3500
+  },
+  ...
+]</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/analytics/heatmap</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/price-trend</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Price trend over time</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>mandal</code></td><td>String</td><td>Yes</td><td>e.g. "Kadapa"</td></tr>
+                    <tr><td><code>type</code></td><td>String</td><td>No</td><td>e.g. "PLOT"</td></tr>
+                </tbody>
+            </table>
+            <h5>Response</h5>
+            <pre><code>[
+  { "month": "2024-01", "avgPrice": 3400, "minPrice": 3000, "maxPrice": 4200, "count": 45 },
+  { "month": "2024-02", "avgPrice": 3520, "minPrice": 3100, "maxPrice": 4300, "count": 52 }
+]</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl "http://localhost:8080/api/v1/analytics/price-trend?mandal=Kadapa&amp;type=PLOT"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/listing/{propertyId}/stats</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Property view statistics</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{
+  "propertyId": "prop-uuid",
+  "title": "200 sq.yd Plot in Gandhinagar",
+  "viewsCount": 342,
+  "enquiriesCount": 12,
+  "wishlists": 8,
+  "daysListed": 15,
+  "avgTimeToFirstEnquiry": 3.5
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/analytics/listing/PROPERTY_ID/stats</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/agent/{agentId}/stats</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Agent performance metrics</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{
+  "agentId": "agent-uuid",
+  "totalListings": 42,
+  "activeListings": 38,
+  "sold": 8,
+  "totalEnquiries": 156,
+  "conversionRate": 5.1,
+  "avgTimeToClose": 18
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/analytics/agent/AGENT_ID/stats \
+  -H "Authorization: Bearer YOUR_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/analytics/area-price-index</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Area-wise price index</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>[
+  { "mandal": "Kadapa", "area": "Gandhinagar", "propertyType": "PLOT", "avgPriceSqyd": 3500, "sampleCount": 42 },
+  { "mandal": "Proddutur", "area": "Main Road", "propertyType": "PLOT", "avgPriceSqyd": 2200, "sampleCount": 15 }
+]</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/analytics/area-price-index</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== REVIEW SERVICE ==================== -->
+    <h2 id="review-service">Review Service (Port 8091)</h2>
+    <p>Agent and property reviews with ratings (1-5 stars).</p>
+    <p><strong>Dependencies:</strong> PostgreSQL</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-post">POST</span>
+            <span class="endpoint-path">/api/v1/reviews</span>
+            <span class="auth-badge auth-required">Auth Required</span>
+            <span class="endpoint-desc">Submit a review</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "targetType": "AGENT",         // AGENT | PROPERTY
+  "targetId": "agent-uuid-5678",
+  "rating": 4,                   // 1-5
+  "comment": "Very professional and helpful. Showed multiple properties."
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X POST http://localhost:8080/api/v1/reviews \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"targetType":"AGENT","targetId":"AGENT_ID","rating":4,"comment":"Great agent!"}'</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/reviews/{targetType}/{targetId}</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Get reviews for agent/property</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code># Agent reviews
+curl http://localhost:8080/api/v1/reviews/AGENT/AGENT_ID
+
+# Property reviews
+curl http://localhost:8080/api/v1/reviews/PROPERTY/PROPERTY_ID</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/reviews/{targetType}/{targetId}/summary</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Review summary with distribution</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Response</h5>
+            <pre><code>{
+  "avgRating": 4.2,
+  "totalReviews": 42,
+  "distribution": { "5": 20, "4": 15, "3": 5, "2": 2, "1": 0 }
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/reviews/AGENT/AGENT_ID/summary</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-patch">PATCH</span>
+            <span class="endpoint-path">/api/v1/reviews/{id}/flag</span>
+            <span class="auth-badge auth-public">Public</span>
+            <span class="endpoint-desc">Flag review as inappropriate</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Request Body</h5>
+            <pre><code>{
+  "reason": "spam"    // spam | abusive | irrelevant
+}</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl -X PATCH http://localhost:8080/api/v1/reviews/REVIEW_ID/flag \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "spam"}'</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== AUDIT SERVICE ==================== -->
+    <h2 id="audit-service">Audit Service (Port 8092)</h2>
+    <p>Immutable audit trail for all platform events. RERA compliance ready.</p>
+    <p><strong>Dependencies:</strong> PostgreSQL, Kafka (consumer - all topics)</p>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/audit/{entityType}/{entityId}/timeline</span>
+            <span class="auth-badge auth-required">Auth Required (Admin/Agent)</span>
+            <span class="endpoint-desc">Entity change history</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Path Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Values</th></tr></thead>
+                <tbody>
+                    <tr><td><code>entityType</code></td><td>PROPERTY | ENQUIRY | USER | PAYMENT</td></tr>
+                    <tr><td><code>entityId</code></td><td>UUID of the entity</td></tr>
+                </tbody>
+            </table>
+            <h5>Response</h5>
+            <pre><code>[
+  {
+    "id": 1,
+    "entityType": "PROPERTY",
+    "entityId": "prop-uuid",
+    "action": "CREATED",
+    "actorId": "agent-uuid",
+    "oldValue": null,
+    "newValue": { "title": "200 sq.yd Plot", "price": 2500000 },
+    "ipAddress": "192.168.1.1",
+    "ts": "2024-03-15T10:30:00"
+  },
+  {
+    "id": 2,
+    "entityType": "PROPERTY",
+    "entityId": "prop-uuid",
+    "action": "UPDATED",
+    "actorId": "agent-uuid",
+    "oldValue": { "price": 2500000 },
+    "newValue": { "price": 2400000 },
+    "ts": "2024-03-16T14:00:00"
+  }
+]</code></pre>
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/audit/PROPERTY/PROPERTY_ID/timeline \
+  -H "Authorization: Bearer ADMIN_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/audit/recent</span>
+            <span class="auth-badge auth-required">Auth Required (Admin)</span>
+            <span class="endpoint-desc">Recent audit logs</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Default</th></tr></thead>
+                <tbody>
+                    <tr><td><code>page</code></td><td>0</td></tr>
+                    <tr><td><code>size</code></td><td>50</td></tr>
+                </tbody>
+            </table>
+            <h5>cURL</h5>
+            <pre><code>curl "http://localhost:8080/api/v1/audit/recent?page=0&amp;size=20" \
+  -H "Authorization: Bearer ADMIN_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/audit/range</span>
+            <span class="auth-badge auth-required">Auth Required (Admin)</span>
+            <span class="endpoint-desc">Audit logs in date range</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>Query Parameters</h5>
+            <table>
+                <thead><tr><th>Param</th><th>Type</th><th>Example</th></tr></thead>
+                <tbody>
+                    <tr><td><code>from</code></td><td>ISO DateTime</td><td>2024-03-01T00:00:00</td></tr>
+                    <tr><td><code>to</code></td><td>ISO DateTime</td><td>2024-03-31T23:59:59</td></tr>
+                    <tr><td><code>page</code></td><td>int</td><td>0</td></tr>
+                    <tr><td><code>size</code></td><td>int</td><td>100</td></tr>
+                </tbody>
+            </table>
+            <h5>cURL</h5>
+            <pre><code>curl "http://localhost:8080/api/v1/audit/range?from=2024-03-01T00:00:00&amp;to=2024-03-31T23:59:59" \
+  -H "Authorization: Bearer ADMIN_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method method-get">GET</span>
+            <span class="endpoint-path">/api/v1/audit/rera/{reraNumber}</span>
+            <span class="auth-badge auth-required">Auth Required (Admin/Agent)</span>
+            <span class="endpoint-desc">RERA compliance audit trail</span>
+        </div>
+        <div class="endpoint-body">
+            <h5>cURL</h5>
+            <pre><code>curl http://localhost:8080/api/v1/audit/rera/AP-RERA-2024-0001 \
+  -H "Authorization: Bearer ADMIN_TOKEN"</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== FRONTEND WEB ==================== -->
+    <h2 id="frontend-web">Web App (Port 3000)</h2>
+
+    <div class="card">
+        <h4>Tech Stack</h4>
+        <p>React 18, React Router v6, Zustand (state), Axios (HTTP), i18next (English + Telugu)</p>
+
+        <h4>Pages</h4>
+        <table>
+            <thead><tr><th>Page</th><th>Route</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Login</td><td><code>/login</code></td><td>OTP-based mobile login</td></tr>
+                <tr><td>Home</td><td><code>/</code></td><td>Featured properties, search bar</td></tr>
+                <tr><td>Search</td><td><code>/search</code></td><td>Advanced property search with filters</td></tr>
+                <tr><td>Property Detail</td><td><code>/property/:id</code></td><td>Full property view with photos, map</td></tr>
+                <tr><td>Add Property</td><td><code>/add-property</code></td><td>Create listing form (agents)</td></tr>
+                <tr><td>Agent Dashboard</td><td><code>/dashboard</code></td><td>Agent's listings, enquiries, stats</td></tr>
+                <tr><td>Wishlist</td><td><code>/wishlist</code></td><td>Saved/favorited properties</td></tr>
+            </tbody>
+        </table>
+
+        <h4>Start</h4>
+        <pre><code>cd frontend/web
+npm install
+npm start          # http://localhost:3000</code></pre>
+
+        <h4>Environment</h4>
+        <pre><code>REACT_APP_API_URL=http://localhost:8080</code></pre>
+    </div>
+
+    <!-- ==================== FRONTEND ADMIN ==================== -->
+    <h2 id="frontend-admin">Admin Panel (Port 3001)</h2>
+
+    <div class="card">
+        <h4>Tech Stack</h4>
+        <p>React 18, React Router v6</p>
+
+        <h4>Features</h4>
+        <table>
+            <thead><tr><th>Feature</th><th>API Used</th></tr></thead>
+            <tbody>
+                <tr><td>KPI Dashboard</td><td><code>/api/v1/analytics/platform/kpis</code></td></tr>
+                <tr><td>Demand Heatmap</td><td><code>/api/v1/analytics/heatmap</code></td></tr>
+                <tr><td>Price Trends</td><td><code>/api/v1/analytics/price-trend</code></td></tr>
+                <tr><td>Property Approval Queue</td><td><code>/api/v1/properties/search</code> + PUT status</td></tr>
+                <tr><td>Audit Logs</td><td><code>/api/v1/audit/recent</code></td></tr>
+                <tr><td>Review Moderation</td><td><code>/api/v1/reviews/{id}/flag</code></td></tr>
+            </tbody>
+        </table>
+
+        <h4>Start</h4>
+        <pre><code>cd frontend/admin
+npm install
+npm start          # http://localhost:3001</code></pre>
+    </div>
+
+    <!-- ==================== CURL EXAMPLES ==================== -->
+    <h2 id="curl-examples">cURL Quick Reference</h2>
+
+    <div class="alert alert-info">
+        <strong>Tip:</strong> Replace <code>YOUR_TOKEN</code> with the <code>accessToken</code> from the OTP verify response. In dev mode, check the user-service logs for the OTP code.
+    </div>
+
+    <h3>Authentication</h3>
+    <pre><code># 1. Send OTP
+curl -X POST http://localhost:8080/api/v1/auth/otp/send \
+  -H "Content-Type: application/json" \
+  -d '{"mobile": "9876543210"}'
+
+# 2. Register as Agent (check service logs for OTP in dev mode)
+curl -X POST http://localhost:8080/api/v1/auth/otp/verify \
+  -H "Content-Type: application/json" \
+  -d '{"mobile":"9876543210","otp":"123456","role":"AGENT","name":"Ravi Kumar"}'
+
+# 3. Save the accessToken from response, use in subsequent requests
+# Example: TOKEN=eyJhbGciOiJIUzI1NiJ9...</code></pre>
+
+    <h3>Property Management</h3>
+    <pre><code># Create property
+curl -X POST http://localhost:8080/api/v1/properties \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "200 sq.yd Plot in Gandhinagar",
+    "type": "PLOT",
+    "price": 2500000,
+    "areaSqyd": 200,
+    "latitude": 14.4674,
+    "longitude": 79.3218,
+    "address": "Plot No. 45, Gandhinagar Layout",
+    "area": "Gandhinagar",
+    "mandal": "Kadapa"
+  }'
+
+# Search
+curl "http://localhost:8080/api/v1/properties/search?type=PLOT&amp;mandal=Kadapa"
+
+# Upload photos
+curl -X POST http://localhost:8080/api/v1/media/photos/PROPERTY_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "files=@photo1.jpg" \
+  -F "files=@photo2.jpg"</code></pre>
+
+    <h3>Buyer Actions</h3>
+    <pre><code># Register as Buyer
+curl -X POST http://localhost:8080/api/v1/auth/otp/send \
+  -H "Content-Type: application/json" \
+  -d '{"mobile": "8765432109"}'
+
+curl -X POST http://localhost:8080/api/v1/auth/otp/verify \
+  -H "Content-Type: application/json" \
+  -d '{"mobile":"8765432109","otp":"654321","role":"BUYER","name":"Suresh Reddy"}'
+
+# Create enquiry
+curl -X POST http://localhost:8080/api/v1/enquiries \
+  -H "Authorization: Bearer $BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propertyId": "PROPERTY_ID",
+    "agentId": "AGENT_ID",
+    "buyerName": "Suresh Reddy",
+    "buyerMobile": "8765432109",
+    "message": "Interested in this plot"
+  }'
+
+# Add to wishlist
+curl -X POST http://localhost:8080/api/v1/wishlist \
+  -H "Authorization: Bearer $BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"propertyId":"PROPERTY_ID","title":"200 sq.yd Plot","mandal":"Kadapa","price":2500000}'
+
+# Schedule visit
+curl -X POST http://localhost:8080/api/v1/visits \
+  -H "Authorization: Bearer $BUYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "enquiryId": "ENQUIRY_ID",
+    "propertyId": "PROPERTY_ID",
+    "agentId": "AGENT_ID",
+    "buyerName": "Suresh Reddy",
+    "buyerMobile": "8765432109",
+    "propertyTitle": "200 sq.yd Plot",
+    "propertyAddress": "Gandhinagar",
+    "scheduledAt": "2024-03-20T14:30:00"
+  }'</code></pre>
+
+    <!-- ==================== POSTMAN ==================== -->
+    <h2 id="postman">Postman Collection</h2>
+
+    <div class="card">
+        <p>A pre-configured Postman collection is included in the project root:</p>
+        <pre><code>Kadapa-Property-Platform.postman_collection.json</code></pre>
+        <h4>How to import</h4>
+        <ol style="padding-left: 20px; margin: 10px 0;">
+            <li>Open Postman</li>
+            <li>Click <strong>Import</strong> (top left)</li>
+            <li>Drag the <code>.json</code> file or browse to select it</li>
+            <li>All endpoints are pre-configured with variables</li>
+        </ol>
+        <h4>Collection Variables</h4>
+        <table>
+            <thead><tr><th>Variable</th><th>Default Value</th></tr></thead>
+            <tbody>
+                <tr><td><code>baseUrl</code></td><td>http://localhost:8080</td></tr>
+                <tr><td><code>userServiceUrl</code></td><td>http://localhost:8081</td></tr>
+                <tr><td><code>accessToken</code></td><td>(auto-set after OTP verify)</td></tr>
+                <tr><td><code>refreshToken</code></td><td>(auto-set after OTP verify)</td></tr>
+                <tr><td><code>userId</code></td><td>(auto-set after OTP verify)</td></tr>
+                <tr><td><code>propertyId</code></td><td>(set after creating property)</td></tr>
+                <tr><td><code>mobile</code></td><td>9876543210</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ==================== TESTING FLOW ==================== -->
+    <h2 id="testing-flow">End-to-End Testing Flow</h2>
+
+    <p>Follow this sequence to test the complete buyer-agent journey:</p>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <strong>Register Agent</strong>
+            <p>Send OTP &rarr; Verify with role=AGENT &rarr; Save access token as <code>AGENT_TOKEN</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <strong>Create Property</strong>
+            <p><code>POST /api/v1/properties</code> with AGENT_TOKEN &rarr; Save <code>propertyId</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <strong>Upload Photos</strong>
+            <p><code>POST /api/v1/media/photos/{propertyId}</code> with multipart files</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <strong>Register Buyer</strong>
+            <p>Send OTP (different mobile) &rarr; Verify with role=BUYER &rarr; Save as <code>BUYER_TOKEN</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">5</div>
+        <div>
+            <strong>Search Properties</strong>
+            <p><code>GET /api/v1/properties/search</code> or <code>GET /api/v1/search?query=...</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">6</div>
+        <div>
+            <strong>Create Enquiry</strong>
+            <p><code>POST /api/v1/enquiries</code> with BUYER_TOKEN &rarr; Agent gets SMS/Push notification</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">7</div>
+        <div>
+            <strong>Agent Updates Enquiry</strong>
+            <p><code>PATCH /api/v1/enquiries/{id}/status</code> &rarr; status: CONTACTED</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">8</div>
+        <div>
+            <strong>Schedule Visit</strong>
+            <p><code>POST /api/v1/visits</code> with BUYER_TOKEN &rarr; Both parties get SMS</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">9</div>
+        <div>
+            <strong>Complete Visit &amp; Feedback</strong>
+            <p><code>PATCH /api/v1/visits/{id}/status</code> (COMPLETED) &rarr; <code>POST /api/v1/visits/{id}/feedback</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">10</div>
+        <div>
+            <strong>Submit Review</strong>
+            <p><code>POST /api/v1/reviews</code> with targetType=AGENT</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">11</div>
+        <div>
+            <strong>Agent Subscribes</strong>
+            <p><code>POST /api/v1/payments/order</code> &rarr; Complete Razorpay &rarr; <code>POST /api/v1/payments/verify</code></p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">12</div>
+        <div>
+            <strong>Mark Property Sold</strong>
+            <p><code>PATCH /api/v1/properties/{id}/sold</code> with AGENT_TOKEN</p>
+        </div>
+    </div>
+
+    <hr style="margin: 50px 0; border-color: #334155;">
+
+    <div style="text-align: center; color: #64748b; padding: 30px 0;">
+        <p><strong>Kadapa Property Platform</strong> &mdash; Complete Developer Documentation</p>
+        <p style="font-size: 13px;">Built with Spring Boot + React + PostgreSQL + Kafka + Elasticsearch</p>
+        <p style="font-size: 12px; margin-top: 10px;">Generated on 2026-04-03</p>
+    </div>
+
+</div>
+
+<script>
+// Simple copy-to-clipboard for code blocks
+document.querySelectorAll('pre').forEach(block => {
+    block.addEventListener('dblclick', () => {
+        navigator.clipboard.writeText(block.textContent).then(() => {
+            const msg = document.createElement('span');
+            msg.textContent = 'Copied!';
+            msg.style.cssText = 'position:absolute;top:8px;right:8px;background:#22c55e;color:#fff;padding:4px 10px;border-radius:4px;font-size:12px;';
+            block.style.position = 'relative';
+            block.appendChild(msg);
+            setTimeout(() => msg.remove(), 1500);
+        });
+    });
+});
+
+// Smooth scroll for sidebar links
+document.querySelectorAll('.sidebar a').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+</script>
+
+</body>
+</html>

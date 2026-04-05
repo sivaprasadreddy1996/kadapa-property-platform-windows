@@ -1,0 +1,23 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: search-service
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URL:http://localhost:9200}
+    username: ${ELASTICSEARCH_USER:}
+    password: ${ELASTICSEARCH_PASS:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      group-id: search-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+jwt:
+  secret: ${JWT_SECRET:kadapa-property-super-secret-key-min-32-chars-long}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,39 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+.m2/
+
+# Environment
+.env
+*.env.local
+firebase-service-account.json
+
+# Node
+node_modules/
+build/
+.cache/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+runtime-logs/
+hs_err_pid*.log
+
+# Local runtime data
+media-uploads/
+queryex

@@ -1,0 +1,40 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: media-service
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 500MB
+
+cloudflare:
+  r2:
+    access-key: ${R2_ACCESS_KEY:your-r2-access-key}
+    secret-key: ${R2_SECRET_KEY:your-r2-secret-key}
+    endpoint: ${R2_ENDPOINT:https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com}
+    bucket: ${R2_BUCKET:kadapa-property-media}
+    public-url: ${R2_PUBLIC_URL:https://media.kadapaproperty.in}
+
+jwt:
+  secret: ${JWT_SECRET:kadapa-property-super-secret-key-min-32-chars-long}
+
+app:
+  watermark:
+    text: KadapaProperty.in
+  storage:
+    local-dir: ${MEDIA_STORAGE_DIR:D:/Dream/kadapa-property-platform-windows/media-uploads}
+    base-url: ${MEDIA_BASE_URL:http://localhost:8083/media}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

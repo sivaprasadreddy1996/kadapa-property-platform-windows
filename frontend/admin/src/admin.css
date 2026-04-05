@@ -1,0 +1,122 @@
+/* ── Reset ─────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;font-size:14px}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font:inherit}
+input,select,textarea{font:inherit}
+
+/* ── Layout ────────────────────────────── */
+.admin-layout{display:flex;min-height:100vh}
+.admin-main{flex:1;padding:28px 32px;overflow-y:auto}
+.admin-page{max-width:1200px}
+.page-title{font-size:22px;font-weight:600;margin-bottom:24px;color:#1a1a1a}
+
+/* ── Sidebar ───────────────────────────── */
+.sidebar{width:220px;background:#042C53;color:#fff;display:flex;flex-direction:column;padding:20px 0;flex-shrink:0}
+.sidebar-brand{font-size:20px;font-weight:800;padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-brand span{color:#9FE1CB}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;padding:16px 12px;flex:1}
+.sidebar-nav a{display:block;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.75);font-size:14px;font-weight:500;transition:all .15s}
+.sidebar-nav a:hover,.sidebar-nav a.active{background:rgba(255,255,255,.12);color:#fff}
+.sidebar-logout{margin:12px;padding:10px;border-radius:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font-size:13px;text-align:left;padding-left:12px}
+.sidebar-logout:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* ── Login ─────────────────────────────── */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0ede6}
+.login-card{background:#fff;border-radius:16px;padding:40px;max-width:400px;width:100%;box-shadow:0 4px 32px rgba(0,0,0,.1);text-align:center}
+.login-card h1{font-size:26px;font-weight:800;margin-bottom:4px}
+.login-card h1 span{color:#185FA5}
+.login-card p{color:#888;font-size:13px;margin-bottom:24px}
+.input-row{display:flex;border:1.5px solid #d3d1c7;border-radius:8px;overflow:hidden;margin-bottom:14px;text-align:left}
+.prefix{padding:12px 12px;background:#f0ede6;color:#666;font-size:14px;border-right:1.5px solid #d3d1c7}
+.input-row input{flex:1;padding:12px;border:none;outline:none;font-size:15px}
+.otp-input{width:100%;padding:14px;text-align:center;font-size:26px;letter-spacing:10px;border:1.5px solid #d3d1c7;border-radius:8px;margin-bottom:14px;outline:none}
+.hint{font-size:13px;color:#888;margin-bottom:12px}
+.btn-primary{width:100%;background:#185FA5;color:#fff;padding:12px;border-radius:8px;font-size:15px;font-weight:600;margin-bottom:10px;transition:background .2s}
+.btn-primary:hover{background:#0c447c}
+.btn-primary:disabled{background:#b5d4f4;cursor:not-allowed}
+.btn-link{background:none;color:#185FA5;font-size:13px;padding:6px 0}
+.btn-secondary{background:#fff;color:#185FA5;border:1.5px solid #185FA5;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500}
+
+/* ── KPIs ──────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+.kpi-card{background:#fff;border-radius:10px;padding:16px;border:1px solid #e8e6df}
+.kpi-val{display:block;font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.kpi-label{font-size:12px;color:#888}
+
+/* ── Charts ────────────────────────────── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.chart-card{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e6df}
+.chart-card.full{grid-column:1/-1;margin-bottom:20px}
+.chart-card h3{font-size:15px;font-weight:600;margin-bottom:16px;color:#1a1a1a}
+.no-data{color:#aaa;font-size:14px;padding:24px 0;text-align:center}
+
+/* ── Quick actions ─────────────────────── */
+.quick-actions{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e6df}
+.quick-actions h3{font-size:15px;font-weight:600;margin-bottom:14px}
+.action-grid{display:flex;gap:12px;flex-wrap:wrap}
+.action-btn{background:#e6f1fb;color:#185FA5;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600}
+.action-btn:hover{background:#b5d4f4}
+
+/* ── Tables ────────────────────────────── */
+.listings-table-wrap,.audit-table-wrap,.index-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e8e6df}
+.admin-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+.admin-table th{background:#f7f7f5;padding:10px 14px;text-align:left;font-weight:600;color:#555;border-bottom:1px solid #e8e6df;white-space:nowrap}
+.admin-table td{padding:10px 14px;border-bottom:1px solid #f0ede6;vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:#fafaf8}
+.empty-cell{text-align:center;color:#aaa;padding:32px !important}
+.listing-title{font-weight:500;color:#1a1a1a;margin-bottom:2px}
+.listing-addr{font-size:12px;color:#888}
+.price-cell{font-weight:600;color:#185FA5;white-space:nowrap}
+.agent-cell{font-family:monospace;font-size:12px;color:#666}
+.no-rera{color:#ccc}
+.badge-type{background:#e6f1fb;color:#185FA5;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+
+/* ── Audit specific ────────────────────── */
+.audit-count{font-size:13px;color:#888;margin-bottom:12px}
+.ts-cell{white-space:nowrap;font-size:12px;color:#666;font-family:monospace}
+.entity-badge{display:inline-block;padding:2px 7px;border-radius:10px;color:#fff;font-size:10px;font-weight:700;margin-bottom:3px}
+.entity-id{font-size:11px;color:#aaa;font-family:monospace}
+.action-badge{background:#f0ede6;color:#444;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500}
+.role-badge{font-size:11px;color:#888}
+.actor-cell{font-family:monospace;font-size:12px}
+.details-toggle{cursor:pointer;font-size:12px;color:#185FA5;user-select:none}
+.log-json{font-size:11px;background:#f7f7f5;padding:8px;border-radius:6px;overflow:auto;max-height:140px;margin-top:6px;white-space:pre-wrap}
+.muted{color:#ccc}
+.search-input{border:1.5px solid #d3d1c7;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;min-width:240px}
+.search-input:focus{border-color:#185FA5}
+
+/* ── Filter row ────────────────────────── */
+.filter-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-row select{border:1.5px solid #d3d1c7;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:#fff}
+.filter-row select:focus{border-color:#185FA5}
+
+/* ── Tabs ──────────────────────────────── */
+.tab-bar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab-btn{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#f0ede6;color:#666;transition:all .15s}
+.tab-btn.active{background:#185FA5;color:#fff}
+
+/* ── Action buttons ────────────────────── */
+.action-row{display:flex;gap:6px}
+.btn-approve{background:#e1f5ee;color:#085041;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600}
+.btn-approve:hover{background:#9FE1CB}
+.btn-reject{background:#fcebeb;color:#a32d2d;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600}
+.btn-reject:hover{background:#f7c1c1}
+.btn-cancel{background:#f0ede6;color:#666;padding:8px 16px;border-radius:8px;font-size:13px}
+
+/* ── Modal ─────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:14px;padding:24px;max-width:440px;width:90%}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:12px}
+.modal textarea{width:100%;padding:10px;border:1.5px solid #d3d1c7;border-radius:8px;resize:vertical;margin-bottom:14px;font-size:14px}
+.modal-actions{display:flex;gap:10px}
+
+/* ── Pagination ────────────────────────── */
+.pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px}
+.pagination button{padding:7px 16px;border-radius:8px;background:#e6f1fb;color:#185FA5;font-weight:500;font-size:13px}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination span{font-size:13px;color:#666}
+
+/* ── Loading ───────────────────────────── */
+.admin-loading{display:flex;align-items:center;justify-content:center;padding:60px;color:#888;font-size:15px}

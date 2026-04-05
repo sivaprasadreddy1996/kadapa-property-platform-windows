@@ -1,0 +1,303 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: kadapa-postgres
+    environment:
+      POSTGRES_DB: kadapa_property
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kadapa-redis
+    ports: ["6379:6379"]
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: kadapa-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports: ["2181:2181"]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kadapa-kafka
+    depends_on: [zookeeper]
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kadapa-kafka-ui
+    depends_on: [kafka]
+    ports: ["9095:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: kadapa
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: kadapa-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports: ["9200:9200"]
+    volumes: [es_data:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+
+  api-gateway:
+    build: { context: ./backend/api-gateway }
+    container_name: kadapa-api-gateway
+    ports: ["8080:8080"]
+    environment:
+      USER_SERVICE_URL: http://user-service:8081
+      PROPERTY_SERVICE_URL: http://property-service:8082
+      MEDIA_SERVICE_URL: http://media-service:8083
+      SEARCH_SERVICE_URL: http://search-service:8084
+      ENQUIRY_SERVICE_URL: http://enquiry-service:8085
+      NOTIFICATION_SERVICE_URL: http://notification-service:8086
+      VISIT_SERVICE_URL: http://visit-service:8087
+      PAYMENT_SERVICE_URL: http://payment-service:8088
+      ALERT_SERVICE_URL: http://alert-service:8089
+      ANALYTICS_SERVICE_URL: http://analytics-service:8090
+      REVIEW_SERVICE_URL: http://review-service:8091
+      AUDIT_SERVICE_URL: http://audit-service:8092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on: [user-service, property-service]
+    restart: unless-stopped
+
+  user-service:
+    build: { context: ./backend/user-service }
+    container_name: kadapa-user-service
+    ports: ["8081:8081"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-DEMO}
+      MSG91_TEMPLATE_ID: ${MSG91_TEMPLATE_ID:-DEMO}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+    restart: unless-stopped
+
+  property-service:
+    build: { context: ./backend/property-service }
+    container_name: kadapa-property-service
+    ports: ["8082:8082"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  media-service:
+    build: { context: ./backend/media-service }
+    container_name: kadapa-media-service
+    ports: ["8083:8083"]
+    environment:
+      R2_ACCESS_KEY: ${R2_ACCESS_KEY:-demo-key}
+      R2_SECRET_KEY: ${R2_SECRET_KEY:-demo-secret}
+      R2_ENDPOINT: ${R2_ENDPOINT:-https://demo.r2.cloudflarestorage.com}
+      R2_BUCKET: ${R2_BUCKET:-kadapa-property-media}
+      R2_PUBLIC_URL: ${R2_PUBLIC_URL:-http://localhost:8083/media}
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    restart: unless-stopped
+
+  search-service:
+    build: { context: ./backend/search-service }
+    container_name: kadapa-search-service
+    ports: ["8084:8084"]
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+      kafka:         { condition: service_healthy }
+    restart: unless-stopped
+
+  enquiry-service:
+    build: { context: ./backend/enquiry-service }
+    container_name: kadapa-enquiry-service
+    ports: ["8085:8085"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  notification-service:
+    build: { context: ./backend/notification-service }
+    container_name: kadapa-notification-service
+    ports: ["8086:8086"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-DEMO}
+      MSG91_SENDER_ID: ${MSG91_SENDER_ID:-KADPRO}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  visit-service:
+    build: { context: ./backend/visit-service }
+    container_name: kadapa-visit-service
+    ports: ["8087:8087"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  payment-service:
+    build: { context: ./backend/payment-service }
+    container_name: kadapa-payment-service
+    ports: ["8088:8088"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_DEMO}
+      RAZORPAY_SECRET: ${RAZORPAY_SECRET:-DEMO_SECRET}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  alert-service:
+    build: { context: ./backend/alert-service }
+    container_name: kadapa-alert-service
+    ports: ["8089:8089"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  analytics-service:
+    build: { context: ./backend/analytics-service }
+    container_name: kadapa-analytics-service
+    ports: ["8090:8090"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  review-service:
+    build: { context: ./backend/review-service }
+    container_name: kadapa-review-service
+    ports: ["8091:8091"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  audit-service:
+    build: { context: ./backend/audit-service }
+    container_name: kadapa-audit-service
+    ports: ["8092:8092"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/kadapa_property
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET:-kadapa-property-super-secret-key-min-32-chars-long}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka:    { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: { context: ./frontend/web }
+    container_name: kadapa-web
+    ports: ["3000:80"]
+    depends_on: [api-gateway]
+    restart: unless-stopped
+
+  admin:
+    build: { context: ./frontend/admin }
+    container_name: kadapa-admin
+    ports: ["3001:80"]
+    depends_on: [api-gateway]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  es_data:

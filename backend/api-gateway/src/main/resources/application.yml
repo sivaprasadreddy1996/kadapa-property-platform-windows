@@ -1,0 +1,124 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"
+              - "http://localhost:3001"
+              - "http://localhost:5173"
+              - "http://localhost:5174"
+              - "https://kadapaproperty.in"
+              - "https://www.kadapaproperty.in"
+              - "https://admin.kadapaproperty.in"
+            allowedMethods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"]
+            allowedHeaders: ["*"]
+            allowCredentials: true
+            maxAge: 3600
+      default-filters:
+        - name: JwtAuthFilter
+      routes:
+        # Auth
+        - id: user-service-auth
+          uri: ${USER_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**
+
+        # Users
+        - id: user-service-users
+          uri: ${USER_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/users/**
+
+        # Property Listings
+        - id: property-service
+          uri: ${PROPERTY_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/properties/**
+
+        # Media Upload
+        - id: media-service
+          uri: ${MEDIA_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/media/**
+
+        # Elasticsearch Search
+        - id: search-service
+          uri: ${SEARCH_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/search/**
+
+        # Enquiry / Lead CRM
+        - id: enquiry-service
+          uri: ${ENQUIRY_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/enquiries/**
+
+        # SMS / Push Notifications
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/notifications/**
+
+        # Site Visit Scheduling
+        - id: visit-service
+          uri: ${VISIT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/v1/visits/**
+
+        # Razorpay Payments
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8088}
+          predicates:
+            - Path=/api/v1/payments/**
+
+        # Saved Searches
+        - id: alert-service-alerts
+          uri: ${ALERT_SERVICE_URL:http://localhost:8089}
+          predicates:
+            - Path=/api/v1/alerts/**
+
+        # Wishlist
+        - id: alert-service-wishlist
+          uri: ${ALERT_SERVICE_URL:http://localhost:8089}
+          predicates:
+            - Path=/api/v1/wishlist/**
+
+        # Analytics + Heatmap
+        - id: analytics-service
+          uri: ${ANALYTICS_SERVICE_URL:http://localhost:8090}
+          predicates:
+            - Path=/api/v1/analytics/**
+
+        # Reviews + Ratings
+        - id: review-service
+          uri: ${REVIEW_SERVICE_URL:http://localhost:8091}
+          predicates:
+            - Path=/api/v1/reviews/**
+
+        # Audit / RERA Compliance
+        - id: audit-service
+          uri: ${AUDIT_SERVICE_URL:http://localhost:8092}
+          predicates:
+            - Path=/api/v1/audit/**
+
+jwt:
+  secret: ${JWT_SECRET:kadapa-property-super-secret-key-min-32-chars-long}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

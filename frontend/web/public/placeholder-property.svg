@@ -1,0 +1,22 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" rx="48" fill="#EEF5FA"/>
+  <rect x="76" y="80" width="1048" height="640" rx="36" fill="url(#paint0_linear_1_2)"/>
+  <path d="M248 470L450 318L608 432L766 284L952 470V614H248V470Z" fill="#D0E2EF"/>
+  <path d="M346 613V455L520 340L694 455V613H346Z" fill="#F9FCFE"/>
+  <rect x="414" y="500" width="86" height="113" rx="14" fill="#D0E2EF"/>
+  <rect x="535" y="427" width="104" height="72" rx="12" fill="#D0E2EF"/>
+  <rect x="536" y="521" width="104" height="72" rx="12" fill="#D0E2EF"/>
+  <rect x="731" y="470" width="166" height="18" rx="9" fill="#9ABAD0"/>
+  <rect x="731" y="507" width="242" height="18" rx="9" fill="#B5CDDE"/>
+  <rect x="731" y="544" width="216" height="18" rx="9" fill="#B5CDDE"/>
+  <rect x="731" y="597" width="144" height="44" rx="22" fill="#143A5C"/>
+  <path d="M875 172C875 223.915 832.915 266 781 266C729.085 266 687 223.915 687 172C687 120.085 729.085 78 781 78C832.915 78 875 120.085 875 172Z" fill="#FFB678"/>
+  <path d="M284 174C284 218.183 248.183 254 204 254C159.817 254 124 218.183 124 174C124 129.817 159.817 94 204 94C248.183 94 284 129.817 284 174Z" fill="#DDEAF2"/>
+  <rect x="731" y="604" width="81" height="8" rx="4" fill="white"/>
+  <defs>
+    <linearGradient id="paint0_linear_1_2" x1="170" y1="116" x2="1022" y2="684" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDFEFF"/>
+      <stop offset="1" stop-color="#E2EEF6"/>
+    </linearGradient>
+  </defs>
+</svg>

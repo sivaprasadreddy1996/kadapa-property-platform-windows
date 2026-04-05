@@ -1,0 +1,920 @@
+openapi: 3.0.3
+info:
+  title: Kadapa Property Portal Backend API
+  version: 2026-04-04
+  description: |
+    Consolidated gateway-facing OpenAPI document for the portal-style buyer experience.
+    This spec focuses on the endpoints used by the redesigned public web flows and their
+    related authenticated buyer actions.
+servers:
+  - url: http://localhost:8080
+    description: Local API Gateway
+tags:
+  - name: Auth
+  - name: Properties
+  - name: Enquiries
+  - name: Visits
+  - name: Alerts
+  - name: Wishlist
+paths:
+  /api/v1/auth/otp/send:
+    post:
+      tags: [Auth]
+      summary: Send OTP to a mobile number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+      responses:
+        '200':
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: OTP sent successfully
+  /api/v1/auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Verify OTP and issue tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: Auth success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/properties/search:
+    get:
+      tags: [Properties]
+      summary: Search active properties with portal-ready filters
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: minPrice
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxPrice
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [PLOT, HOUSE, FLAT, COMMERCIAL, FARM, VILLA, AGRICULTURAL]
+        - in: query
+          name: mandal
+          schema:
+            type: string
+        - in: query
+          name: district
+          schema:
+            type: string
+        - in: query
+          name: verifiedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: featuredOnly
+          schema:
+            type: boolean
+        - in: query
+          name: furnishedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: minBedrooms
+          schema:
+            type: integer
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [NEWEST, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, MOST_VIEWED]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated property results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyPage'
+  /api/v1/properties/featured:
+    get:
+      tags: [Properties]
+      summary: Get featured active listings
+      responses:
+        '200':
+          description: Featured property list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Property'
+  /api/v1/properties/portal/home:
+    get:
+      tags: [Properties]
+      summary: Get homepage-ready portal data
+      parameters:
+        - in: query
+          name: featuredLimit
+          schema:
+            type: integer
+            default: 6
+        - in: query
+          name: recentLimit
+          schema:
+            type: integer
+            default: 8
+        - in: query
+          name: localityLimit
+          schema:
+            type: integer
+            default: 6
+      responses:
+        '200':
+          description: Portal homepage payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalHomeResponse'
+  /api/v1/properties/portal/localities:
+    get:
+      tags: [Properties]
+      summary: Get grouped locality insight cards
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 6
+      responses:
+        '200':
+          description: Locality insight list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LocalityInsightResponse'
+  /api/v1/properties/{id}:
+    get:
+      tags: [Properties]
+      summary: Get a property by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Property found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+        '404':
+          description: Property not found
+  /api/v1/properties/{id}/portal:
+    get:
+      tags: [Properties]
+      summary: Get an enriched portal-style property detail payload
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: nearbyLimit
+          schema:
+            type: integer
+            default: 4
+      responses:
+        '200':
+          description: Portal property detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyPortalDetailResponse'
+        '404':
+          description: Property not found
+  /api/v1/enquiries:
+    post:
+      tags: [Enquiries]
+      summary: Create an enquiry from a lean portal payload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEnquiryRequest'
+      responses:
+        '201':
+          description: Enquiry created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enquiry'
+        '404':
+          description: Property not found
+        '409':
+          description: Duplicate or invalid enquiry state
+  /api/v1/enquiries/agent/mine:
+    get:
+      tags: [Enquiries]
+      summary: Get enquiries for the logged-in agent
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Agent enquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enquiry'
+  /api/v1/enquiries/agent/stats:
+    get:
+      tags: [Enquiries]
+      summary: Get enquiry statistics for the logged-in agent
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Enquiry stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  newCount:
+                    type: integer
+                  contacted:
+                    type: integer
+                  negotiating:
+                    type: integer
+                  dealsClosed:
+                    type: integer
+  /api/v1/visits:
+    post:
+      tags: [Visits]
+      summary: Schedule a visit using enquiryId or propertyId
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleVisitRequest'
+      responses:
+        '201':
+          description: Visit scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteVisit'
+        '400':
+          description: Missing scheduling data
+        '404':
+          description: Property or enquiry not found
+        '409':
+          description: Slot conflict or invalid property state
+  /api/v1/visits/property/{propertyId}/availability:
+    get:
+      tags: [Visits]
+      summary: Get busy visit slots for a property's assigned agent
+      parameters:
+        - in: path
+          name: propertyId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Visit availability payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitAvailabilityResponse'
+  /api/v1/alerts:
+    post:
+      tags: [Alerts]
+      summary: Create a saved search alert
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAlertRequest'
+      responses:
+        '201':
+          description: Alert created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearch'
+    get:
+      tags: [Alerts]
+      summary: Get saved search alerts for the logged-in buyer
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saved alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SavedSearch'
+  /api/v1/alerts/{id}:
+    delete:
+      tags: [Alerts]
+      summary: Delete a saved search alert
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Alert deleted
+  /api/v1/wishlist:
+    post:
+      tags: [Wishlist]
+      summary: Add a property to wishlist
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWishlistRequest'
+      responses:
+        '201':
+          description: Wishlist entry created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wishlist'
+    get:
+      tags: [Wishlist]
+      summary: Get wishlist for the logged-in user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Wishlist entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Wishlist'
+  /api/v1/wishlist/{propertyId}:
+    delete:
+      tags: [Wishlist]
+      summary: Remove a property from wishlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: propertyId
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Wishlist entry removed
+  /api/v1/wishlist/{propertyId}/check:
+    get:
+      tags: [Wishlist]
+      summary: Check whether a property is saved in wishlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: propertyId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Wishlist check
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  wishlisted:
+                    type: boolean
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    OtpRequest:
+      type: object
+      required: [mobile]
+      properties:
+        mobile:
+          type: string
+          example: "9876543210"
+    OtpVerifyRequest:
+      type: object
+      required: [mobile, otp]
+      properties:
+        mobile:
+          type: string
+        otp:
+          type: string
+          example: "123456"
+        role:
+          type: string
+          enum: [BUYER, SELLER, AGENT, ADMIN]
+        name:
+          type: string
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        userId:
+          type: string
+        role:
+          type: string
+        isNewUser:
+          type: boolean
+    Property:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [PLOT, HOUSE, FLAT, COMMERCIAL, FARM, VILLA, AGRICULTURAL]
+        price:
+          type: number
+          format: double
+        areaSqyd:
+          type: number
+          format: double
+        pricePerSqyd:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: string
+        landmark:
+          type: string
+        area:
+          type: string
+        mandal:
+          type: string
+        district:
+          type: string
+        pincode:
+          type: string
+        agentId:
+          type: string
+        sellerId:
+          type: string
+        status:
+          type: string
+        verified:
+          type: boolean
+        featured:
+          type: boolean
+        reraNumber:
+          type: string
+        dharaniPattaNumber:
+          type: string
+        amenities:
+          type: string
+        mediaUrls:
+          type: string
+        thumbnailUrl:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        furnished:
+          type: boolean
+        facingDirection:
+          type: string
+        viewsCount:
+          type: integer
+        enquiriesCount:
+          type: integer
+        wishlistCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PropertyPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+    PortalHomeSummaryResponse:
+      type: object
+      properties:
+        activeListings:
+          type: integer
+        featuredListings:
+          type: integer
+        verifiedListings:
+          type: integer
+        activeMandals:
+          type: integer
+    PropertyTypeCountResponse:
+      type: object
+      properties:
+        type:
+          type: string
+        activeListings:
+          type: integer
+    LocalityInsightResponse:
+      type: object
+      properties:
+        mandal:
+          type: string
+        district:
+          type: string
+        activeListings:
+          type: integer
+        featuredListings:
+          type: integer
+        averagePrice:
+          type: number
+          format: double
+        averagePricePerSqyd:
+          type: number
+          format: double
+        minPrice:
+          type: number
+          format: double
+        maxPrice:
+          type: number
+          format: double
+    PortalHomeResponse:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/PortalHomeSummaryResponse'
+        categoryCounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PropertyTypeCountResponse'
+        localityInsights:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalityInsightResponse'
+        featuredListings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        recentListings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    PropertyPortalDetailResponse:
+      type: object
+      properties:
+        property:
+          $ref: '#/components/schemas/Property'
+        mediaGallery:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        availableDocuments:
+          type: array
+          items:
+            type: string
+        marketInsight:
+          $ref: '#/components/schemas/LocalityInsightResponse'
+        nearbyListings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+    CreateEnquiryRequest:
+      type: object
+      required: [propertyId]
+      properties:
+        propertyId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        message:
+          type: string
+        sourcePage:
+          type: string
+          example: PROPERTY_DETAIL
+        intentType:
+          type: string
+          example: ENQUIRE
+    Enquiry:
+      type: object
+      properties:
+        id:
+          type: string
+        propertyId:
+          type: string
+        buyerId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        sourcePage:
+          type: string
+        intentType:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [NEW, CONTACTED, VISIT_SCHEDULED, VISIT_DONE, NEGOTIATING, DEAL_CLOSED, NOT_INTERESTED, LOST]
+        agentNotes:
+          type: string
+        followUpCount:
+          type: integer
+        lastFollowUpAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+        closeReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ScheduleVisitRequest:
+      type: object
+      required: [scheduledAt]
+      properties:
+        enquiryId:
+          type: string
+        propertyId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+    SiteVisit:
+      type: object
+      properties:
+        id:
+          type: string
+        enquiryId:
+          type: string
+        propertyId:
+          type: string
+        buyerId:
+          type: string
+        agentId:
+          type: string
+        buyerName:
+          type: string
+        buyerMobile:
+          type: string
+        propertyTitle:
+          type: string
+        propertyAddress:
+          type: string
+        agentName:
+          type: string
+        agentMobile:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW]
+        agentNotes:
+          type: string
+        buyerFeedback:
+          type: string
+        buyerRating:
+          type: integer
+        cancellationReason:
+          type: string
+        reminderSent1h:
+          type: boolean
+        reminderSent24h:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    VisitAvailabilityResponse:
+      type: object
+      properties:
+        propertyId:
+          type: string
+        agentId:
+          type: string
+        windowStart:
+          type: string
+          format: date-time
+        windowEnd:
+          type: string
+          format: date-time
+        busySlots:
+          type: array
+          items:
+            type: string
+            format: date-time
+    CreateAlertRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        filters:
+          type: object
+          additionalProperties: true
+    SavedSearch:
+      type: object
+      properties:
+        id:
+          type: string
+        buyerId:
+          type: string
+        buyerMobile:
+          type: string
+        buyerFcmToken:
+          type: string
+        name:
+          type: string
+        filtersJson:
+          type: string
+        notifySms:
+          type: boolean
+        notifyPush:
+          type: boolean
+        active:
+          type: boolean
+        alertsSentCount:
+          type: integer
+        lastAlertAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    CreateWishlistRequest:
+      type: object
+      required: [propertyId]
+      properties:
+        propertyId:
+          type: string
+        title:
+          type: string
+        thumbnailUrl:
+          type: string
+        mandal:
+          type: string
+        price:
+          type: number
+          format: double
+    Wishlist:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        propertyId:
+          type: string
+        propertyTitle:
+          type: string
+        thumbnailUrl:
+          type: string
+        mandal:
+          type: string
+        priceAtSave:
+          type: number
+          format: double
+        savedAt:
+          type: string
+          format: date-time

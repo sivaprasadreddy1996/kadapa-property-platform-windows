@@ -1,0 +1,849 @@
+{
+  "info": {
+    "name": "Kadapa Property Platform",
+    "description": "Full API collection for Kadapa Property Platform — YSR Kadapa District, Andhra Pradesh.\n\nBase URL: http://localhost:8080 (API Gateway)\n\nAuth: OTP-based login → JWT Bearer token",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "userServiceUrl", "value": "http://localhost:8081" },
+    { "key": "propertyServiceUrl", "value": "http://localhost:8082" },
+    { "key": "mediaServiceUrl", "value": "http://localhost:8083" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "propertyId", "value": "" },
+    { "key": "mobile", "value": "9876543210" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "description": "OTP-based authentication",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/otp/send", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "otp", "send"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{mobile}}\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["pm.test('OTP sent', function() { pm.response.to.have.status(200); });"]
+            }
+          }]
+        },
+        {
+          "name": "Verify OTP (New User - AGENT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/otp/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "otp", "verify"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{mobile}}\",\n  \"otp\": \"PASTE_OTP_HERE\",\n  \"role\": \"AGENT\",\n  \"name\": \"Siva Prasad\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  var json = pm.response.json();",
+                "  pm.collectionVariables.set('accessToken', json.accessToken);",
+                "  pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                "  pm.collectionVariables.set('userId', json.userId);",
+                "  pm.test('Token received', function() { pm.expect(json.accessToken).to.not.be.empty; });",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Verify OTP (New User - BUYER)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/otp/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "otp", "verify"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9876543220\",\n  \"otp\": \"PASTE_OTP_HERE\",\n  \"role\": \"BUYER\",\n  \"name\": \"Ramesh Kumar\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "refresh"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Update FCM Token",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/fcm-token", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "fcm-token"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"your-firebase-fcm-token\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏠 Properties",
+      "description": "Property listings CRUD & search",
+      "item": [
+        {
+          "name": "Create Property (PLOT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"200 Sq Yard Plot in Gandhinagar\",\n  \"description\": \"Prime residential plot with clear title. East facing, near main road.\",\n  \"type\": \"PLOT\",\n  \"price\": 2500000,\n  \"areaSqyd\": 200,\n  \"latitude\": 14.4674,\n  \"longitude\": 78.8241,\n  \"address\": \"Plot No. 45, Gandhinagar Colony\",\n  \"landmark\": \"Near SBI Bank\",\n  \"area\": \"Gandhinagar\",\n  \"mandal\": \"Kadapa\",\n  \"pincode\": \"516001\",\n  \"facingDirection\": \"EAST\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  pm.collectionVariables.set('propertyId', pm.response.json().id);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Property (HOUSE)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"3 BHK Independent House in Srinivasa Nagar\",\n  \"description\": \"Spacious 3 BHK with car parking. Ground + 1st floor.\",\n  \"type\": \"HOUSE\",\n  \"price\": 6500000,\n  \"areaSqyd\": 150,\n  \"latitude\": 14.4712,\n  \"longitude\": 78.8195,\n  \"address\": \"Door No. 12-45, Srinivasa Nagar\",\n  \"landmark\": \"Near Government Hospital\",\n  \"area\": \"Srinivasa Nagar\",\n  \"mandal\": \"Kadapa\",\n  \"pincode\": \"516001\",\n  \"bedrooms\": 3,\n  \"bathrooms\": 2,\n  \"facingDirection\": \"NORTH\",\n  \"furnished\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Property (FLAT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"2 BHK Flat in Balaji Residency, Proddutur\",\n  \"description\": \"Semi-furnished flat on 3rd floor with lift. 24/7 water.\",\n  \"type\": \"FLAT\",\n  \"price\": 3200000,\n  \"areaSqyd\": 120,\n  \"latitude\": 15.3500,\n  \"longitude\": 78.5480,\n  \"address\": \"Flat 302, Balaji Residency, Main Road\",\n  \"landmark\": \"Near Proddutur Bus Stand\",\n  \"area\": \"Main Road\",\n  \"mandal\": \"Proddutur\",\n  \"pincode\": \"516360\",\n  \"bedrooms\": 2,\n  \"bathrooms\": 2,\n  \"facingDirection\": \"WEST\",\n  \"furnished\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Property (FARM)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"5 Acres Agricultural Land in Rajupalem\",\n  \"description\": \"Fertile land with bore well. Suitable for paddy and mango farming.\",\n  \"type\": \"FARM\",\n  \"price\": 7500000,\n  \"areaSqyd\": 24200,\n  \"latitude\": 14.4321,\n  \"longitude\": 78.7890,\n  \"address\": \"Survey No. 234, Rajupalem Village\",\n  \"landmark\": \"Near Rajupalem Lake\",\n  \"area\": \"Rajupalem\",\n  \"mandal\": \"Kadapa\",\n  \"pincode\": \"516003\",\n  \"facingDirection\": \"SOUTH\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Property (COMMERCIAL)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Commercial Shop on Kadapa Main Road\",\n  \"description\": \"Prime ground floor shop facing main road. High footfall.\",\n  \"type\": \"COMMERCIAL\",\n  \"price\": 8500000,\n  \"areaSqyd\": 100,\n  \"latitude\": 14.4690,\n  \"longitude\": 78.8230,\n  \"address\": \"Shop No. 5, SV Complex, Main Road\",\n  \"landmark\": \"Opposite Clock Tower\",\n  \"area\": \"Clock Tower Area\",\n  \"mandal\": \"Kadapa\",\n  \"pincode\": \"516001\",\n  \"facingDirection\": \"EAST\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Search Properties",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/properties/search?mandal=Kadapa&type=PLOT&minPrice=0&maxPrice=5000000&page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "properties", "search"],
+              "query": [
+                { "key": "mandal", "value": "Kadapa", "description": "Filter by mandal" },
+                { "key": "type", "value": "PLOT", "description": "PLOT|HOUSE|FLAT|COMMERCIAL|FARM", "disabled": true },
+                { "key": "minPrice", "value": "0", "disabled": true },
+                { "key": "maxPrice", "value": "5000000", "disabled": true },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Search Properties (All)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "search"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Nearby Properties",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/properties/nearby?lat=14.4674&lng=78.8241&radiusKm=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "properties", "nearby"],
+              "query": [
+                { "key": "lat", "value": "14.4674", "description": "Kadapa latitude" },
+                { "key": "lng", "value": "78.8241", "description": "Kadapa longitude" },
+                { "key": "radiusKm", "value": "5" }
+              ]
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Featured Properties",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/featured", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "featured"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Property by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "{{propertyId}}"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Update Property",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "{{propertyId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Title\",\n  \"price\": 2800000,\n  \"status\": \"ACTIVE\",\n  \"mediaUrls\": \"[\\\"http://localhost:8083/media/properties/ID/photo.jpg\\\"]\",\n  \"thumbnailUrl\": \"http://localhost:8083/media/properties/ID/photo.jpg\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark Property as Sold",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}/sold", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "{{propertyId}}", "sold"] }
+          }
+        },
+        {
+          "name": "My Listings (Agent)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/properties/agent/my-listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "properties", "agent", "my-listings"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📷 Media Upload",
+      "description": "Photo, video, document uploads",
+      "item": [
+        {
+          "name": "Upload Photos",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{mediaServiceUrl}}/api/v1/media/photos/{{propertyId}}", "host": ["{{mediaServiceUrl}}"], "path": ["api", "v1", "media", "photos", "{{propertyId}}"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "files", "type": "file", "src": "", "description": "Select photo 1 (JPEG/PNG/WEBP, max 20MB)" },
+                { "key": "files", "type": "file", "src": "", "description": "Select photo 2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Video",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{mediaServiceUrl}}/api/v1/media/video/{{propertyId}}", "host": ["{{mediaServiceUrl}}"], "path": ["api", "v1", "media", "video", "{{propertyId}}"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "", "description": "Select video (max 200MB)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Document (PDF)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{mediaServiceUrl}}/api/v1/media/document/{{propertyId}}", "host": ["{{mediaServiceUrl}}"], "path": ["api", "v1", "media", "document", "{{propertyId}}"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "", "description": "Select PDF (patta/EC/layout, max 10MB)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Media",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{mediaServiceUrl}}/api/v1/media?key=properties/PROPERTY_ID/photo.jpg",
+              "host": ["{{mediaServiceUrl}}"],
+              "path": ["api", "v1", "media"],
+              "query": [{ "key": "key", "value": "properties/PROPERTY_ID/photo.jpg" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📩 Enquiries",
+      "description": "Property enquiry / lead management",
+      "item": [
+        {
+          "name": "Create Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"agentId\": \"AGENT_USER_ID\",\n  \"message\": \"I am interested in this plot. Is the price negotiable?\",\n  \"buyerName\": \"Ramesh Kumar\",\n  \"buyerMobile\": \"9876543220\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Enquiries (Agent)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries/agent/mine", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries", "agent", "mine"] }
+          }
+        },
+        {
+          "name": "Agent Enquiry Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries/agent/stats", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries", "agent", "stats"] }
+          }
+        },
+        {
+          "name": "My Enquiries (Buyer)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries/buyer/mine", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries", "buyer", "mine"] }
+          }
+        },
+        {
+          "name": "Enquiries for Property",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries/property/{{propertyId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries", "property", "{{propertyId}}"] }
+          }
+        },
+        {
+          "name": "Update Enquiry Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/enquiries/ENQUIRY_ID/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "enquiries", "ENQUIRY_ID", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONTACTED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Site Visits",
+      "description": "Schedule and manage property visits",
+      "item": [
+        {
+          "name": "Schedule Visit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/visits", "host": ["{{baseUrl}}"], "path": ["api", "v1", "visits"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enquiryId\": \"ENQUIRY_ID\",\n  \"propertyId\": \"{{propertyId}}\",\n  \"agentId\": \"AGENT_USER_ID\",\n  \"scheduledAt\": \"2026-04-10T10:00:00\",\n  \"notes\": \"Buyer wants to see the east boundary\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Visit Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/visits/VISIT_ID/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "visits", "VISIT_ID", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit Visit Feedback",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/visits/VISIT_ID/feedback", "host": ["{{baseUrl}}"], "path": ["api", "v1", "visits", "VISIT_ID", "feedback"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Good plot, well maintained area\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Visits (Agent)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/visits/agent/mine", "host": ["{{baseUrl}}"], "path": ["api", "v1", "visits", "agent", "mine"] }
+          }
+        },
+        {
+          "name": "My Visits (Buyer)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/visits/buyer/mine", "host": ["{{baseUrl}}"], "path": ["api", "v1", "visits", "buyer", "mine"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Payments",
+      "description": "Razorpay payment processing",
+      "item": [
+        {
+          "name": "Get Plans",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/payments/plans", "host": ["{{baseUrl}}"], "path": ["api", "v1", "payments", "plans"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Create Payment Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/payments/order", "host": ["{{baseUrl}}"], "path": ["api", "v1", "payments", "order"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FEATURED_LISTING\",\n  \"propertyId\": \"{{propertyId}}\",\n  \"amount\": 499\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/payments/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "payments", "verify"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razorpayOrderId\": \"order_XXX\",\n  \"razorpayPaymentId\": \"pay_XXX\",\n  \"razorpaySignature\": \"signature_XXX\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Payments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/payments/my", "host": ["{{baseUrl}}"], "path": ["api", "v1", "payments", "my"] }
+          }
+        },
+        {
+          "name": "Check Active Subscription",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/payments/subscription/active", "host": ["{{baseUrl}}"], "path": ["api", "v1", "payments", "subscription", "active"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Alerts & Wishlist",
+      "description": "Saved searches and property wishlist",
+      "item": [
+        {
+          "name": "Create Saved Search Alert",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/alerts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plots under 30L in Kadapa\",\n  \"filters\": {\n    \"type\": \"PLOT\",\n    \"mandal\": \"Kadapa\",\n    \"maxPrice\": 3000000\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Alerts",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/alerts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts"] }
+          }
+        },
+        {
+          "name": "Delete Alert",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/v1/alerts/ALERT_ID", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "ALERT_ID"] }
+          }
+        },
+        {
+          "name": "Add to Wishlist",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/wishlist", "host": ["{{baseUrl}}"], "path": ["api", "v1", "wishlist"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"title\": \"200 Sq Yard Plot\",\n  \"mandal\": \"Kadapa\",\n  \"price\": 2500000\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Wishlist",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/wishlist", "host": ["{{baseUrl}}"], "path": ["api", "v1", "wishlist"] }
+          }
+        },
+        {
+          "name": "Check if Wishlisted",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/wishlist/{{propertyId}}/check", "host": ["{{baseUrl}}"], "path": ["api", "v1", "wishlist", "{{propertyId}}", "check"] }
+          }
+        },
+        {
+          "name": "Remove from Wishlist",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/v1/wishlist/{{propertyId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "wishlist", "{{propertyId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⭐ Reviews",
+      "description": "Ratings and reviews for properties/agents",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/reviews", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reviews"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"PROPERTY\",\n  \"targetId\": \"{{propertyId}}\",\n  \"rating\": 4,\n  \"comment\": \"Good location, reasonable price for Gandhinagar area\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Reviews for Property",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/reviews/PROPERTY/{{propertyId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reviews", "PROPERTY", "{{propertyId}}"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Review Summary",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/reviews/PROPERTY/{{propertyId}}/summary", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reviews", "PROPERTY", "{{propertyId}}", "summary"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Flag Review",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/reviews/REVIEW_ID/flag", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reviews", "REVIEW_ID", "flag"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Spam review\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Analytics",
+      "description": "Platform analytics and insights",
+      "item": [
+        {
+          "name": "Platform KPIs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/analytics/platform/kpis", "host": ["{{baseUrl}}"], "path": ["api", "v1", "analytics", "platform", "kpis"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Property Heatmap Data",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/analytics/heatmap", "host": ["{{baseUrl}}"], "path": ["api", "v1", "analytics", "heatmap"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Price Trend by Mandal",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/price-trend?mandal=Kadapa&type=PLOT",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "analytics", "price-trend"],
+              "query": [
+                { "key": "mandal", "value": "Kadapa" },
+                { "key": "type", "value": "PLOT", "disabled": true }
+              ]
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Listing Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/analytics/listing/{{propertyId}}/stats", "host": ["{{baseUrl}}"], "path": ["api", "v1", "analytics", "listing", "{{propertyId}}", "stats"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Agent Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/analytics/agent/{{userId}}/stats", "host": ["{{baseUrl}}"], "path": ["api", "v1", "analytics", "agent", "{{userId}}", "stats"] }
+          }
+        },
+        {
+          "name": "Area Price Index",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/analytics/area-price-index", "host": ["{{baseUrl}}"], "path": ["api", "v1", "analytics", "area-price-index"] },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Audit",
+      "description": "RERA compliance audit logs (ADMIN only)",
+      "item": [
+        {
+          "name": "Entity Timeline",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/audit/PROPERTY/{{propertyId}}/timeline", "host": ["{{baseUrl}}"], "path": ["api", "v1", "audit", "PROPERTY", "{{propertyId}}", "timeline"] }
+          }
+        },
+        {
+          "name": "Recent Audit Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/audit/recent?page=0&size=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "audit", "recent"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Audit Logs by Date Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/audit/range?from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&page=0&size=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "audit", "range"],
+              "query": [
+                { "key": "from", "value": "2026-01-01T00:00:00" },
+                { "key": "to", "value": "2026-12-31T23:59:59" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "100" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Audit by RERA Number",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/v1/audit/rera/RERA_NUMBER", "host": ["{{baseUrl}}"], "path": ["api", "v1", "audit", "rera", "RERA_NUMBER"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Search (Elasticsearch)",
+      "description": "Advanced full-text search (requires Elasticsearch)",
+      "item": [
+        {
+          "name": "Full Text Search",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search?query=plot gandhinagar&type=PLOT&mandal=Kadapa&page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search"],
+              "query": [
+                { "key": "query", "value": "plot gandhinagar" },
+                { "key": "type", "value": "PLOT", "disabled": true },
+                { "key": "mandal", "value": "Kadapa", "disabled": true },
+                { "key": "minPrice", "value": "0", "disabled": true },
+                { "key": "maxPrice", "value": "5000000", "disabled": true },
+                { "key": "lat", "value": "14.4674", "disabled": true },
+                { "key": "lng", "value": "78.8241", "disabled": true },
+                { "key": "radiusKm", "value": "10", "disabled": true },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Autocomplete",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/autocomplete?prefix=gand",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "search", "autocomplete"],
+              "query": [{ "key": "prefix", "value": "gand" }]
+            },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "description": "Notification endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8086/actuator/health", "host": ["http://localhost:8086"], "path": ["actuator", "health"] },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "❤️ Health Checks",
+      "description": "Service health endpoints",
+      "item": [
+        {
+          "name": "API Gateway",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "User Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8081/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Property Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8082/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Media Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8083/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Enquiry Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8085/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Notification Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8086/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Visit Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8087/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Payment Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8088/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Alert Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8089/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Analytics Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8090/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Review Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8091/actuator/health" }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Audit Service",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:8092/actuator/health" }, "auth": { "type": "noauth" } }
+        }
+      ]
+    }
+  ]
+}
